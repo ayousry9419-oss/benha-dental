@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>طب وجراحة الفم والأسنان | جامعة بنها</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f6;--card:#fff;--ink:#12292c;--mut:#5b7377;--pri:#0f6b6f;--on:#fff;--soft:#d9eeee;--eve:#4b4fa8;--evs:#e4e5f7;--line:#d5e2e2;--warn:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1c;--card:#152a2d;--ink:#e6f1f1;--mut:#8fabae;--pri:#4cc2c7;--on:#062022;--soft:#1b3d40;--eve:#a3a7ff;--evs:#25274d;--line:#264245;--warn:#f0a548}}
+:root[data-theme="dark"]{--bg:#0d1a1c;--card:#152a2d;--ink:#e6f1f1;--mut:#8fabae;--pri:#4cc2c7;--on:#062022;--soft:#1b3d40;--eve:#a3a7ff;--evs:#25274d;--line:#264245;--warn:#f0a548}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Tajawal,Tahoma,Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pri);z-index:10}
+header{background:var(--pri);color:var(--on);padding:12px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:9}
+header h1{margin:0;font-size:18px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.th{background:transparent;color:inherit;border-color:currentColor;padding:4px 12px;font-size:14px}
+header p{margin:0 0 8px;font-size:13px;opacity:.85}
+header select{width:100%;margin-top:4px}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.today{border:3px solid var(--pri)}
+h2{margin:0 0 8px;font-size:17px;font-weight:700}
+.n{display:inline-block;min-width:24px;text-align:center;background:var(--soft);color:var(--pri);border-radius:12px;font-size:13px;padding:0 8px;margin-inline-start:6px}
+.sh{border-top:1px solid var(--line);padding:8px 0}
+.sh b{font-weight:500}.sh.e b{color:var(--eve)}.sh.m b{color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{background:var(--soft);border-radius:8px;padding:2px 10px;font-size:14px}
+.sh.e .chips span{background:var(--evs)}
+.chips i{color:var(--mut)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:4px}
+input[type=checkbox]{width:20px;height:20px;margin:0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:700}
+button.d{color:var(--warn)}
+button.row{display:flex;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;text-align:start;background:none}
+small{color:var(--mut)}
+.day{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:6px 0}
+.day span{width:70px}.day label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)}
+.warn{color:var(--warn);font-size:14px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+th{background:var(--soft)}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:10px 2px;font-size:13px}
+nav button.on{color:var(--pri);font-weight:700;background:var(--soft)}
+#toast{pointer-events:none;position:fixed;inset:auto 16px calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;text-align:center;display:none;z-index:20}
+@media print{header,nav,.np,#toast,body::before{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;padding:0}th{background:#eee}.tw{overflow:visible}}
+@page{size:A4;margin:12mm}
+.rh{text-align:center;margin-bottom:12px}
+.rh .u{font-weight:700;font-size:17px}
+.rh .d{font-weight:700;font-size:14px;color:var(--mut)}
+.rh h2{font-size:20px;margin:10px 0 2px;font-weight:700}
+.rh .mm{font-size:12px;font-weight:500;color:var(--mut)}
+.rp table{font-weight:700;font-size:13px;table-layout:fixed;min-width:640px}
+.rp th{background:var(--pri);color:var(--on);font-weight:700;text-align:center;font-size:13px}
+.rp td{text-align:center;word-break:break-word}
+.rp td.nm{text-align:start}
+.rp tr.g td{background:var(--soft);text-align:start;font-weight:700}
+.rp tr{break-inside:avoid}
+.sig{display:flex;justify-content:space-between;gap:24px;margin-top:36px;font-weight:700}
+.sig span{flex:1;text-align:center;border-top:1.5px solid currentColor;padding-top:6px}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+summary{cursor:pointer;padding:2px 0}
+.bad{border-color:#d33!important}
+button:disabled{opacity:.5}
+td.np button{padding:4px 10px;font-size:13px}
+.rp table.auto{table-layout:auto;min-width:0}
+@media print{html,body,main,.card,.rp{background:#fff!important;color:#000!important}.card{border:0!important}.rp,.rp *{color:#000!important}.rp table{border-collapse:collapse;width:100%;min-width:0;font-size:12.5px}.rp th{background:#e6e6e6!important;border:1px solid #000!important;font-weight:700}.rp td{border:1px solid #000!important;background:#fff!important}.rp tr.g td{background:#f0f0f0!important}.rh .d,.rh .mm{color:#000!important}.sig span{border-top:1.5px solid #000!important}}
+.pdfbox,.pdfbox .rp{background:#fff!important;color:#000!important}
+.pdfbox .card{border:0!important;padding:0!important;margin:0!important}
+.pdfbox .rp *{color:#000!important}
+.pdfbox .np{display:none!important}
+.pdfbox .tw{overflow:visible!important}
+.pdfbox table{border-collapse:collapse;width:100%;min-width:0!important;font-size:12.5px}
+.pdfbox th{background:#e6e6e6!important;border:1px solid #000!important}
+.pdfbox td{border:1px solid #000!important;background:#fff!important}
+.pdfbox tr.g td{background:#f0f0f0!important}
+.pdfbox .sig span{border-top:1.5px solid #000!important}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+const D=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],WD=[6,0,1,2,3,4,5];
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+let S={batches:[],doctors:[],hol:[],perms:[],users:[]},SES=null,GOT={},LERR='',pwOpen=false;let role='admin',me=null,tab='home',edit=null,mon=new Date().toISOString().slice(0,7);
+const bi=d=>S.batches.findIndex(b=>b.id==d.b);
+const sorted=(y,m)=>{const f=d=>y?(lvIn(d,y,m)||d.ex):lvOn(d,iso(new Date()));return [...S.doctors].sort((a,b)=>(f(a)?1:0)-(f(b)?1:0)||bi(a)-bi(b)||a.name.localeCompare(b.name,'ar'))};
+const cnt=d=>Object.values(d.w).reduce((s,v)=>s+v.length,0);
+const LN={w:'إجازة وضع',c:'إجازة رعاية طفل',f:'إجازة رعاية أسرة'};
+const p2=n=>String(n).padStart(2,'0');
+const iso=t=>t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());
+const ds=(y,m,i)=>y+'-'+p2(m)+'-'+p2(i);
+function lvEnd(d){const l=d.lv;if(!l||!l.s||(l.t!='w'&&l.ind))return null;const e=new Date(l.s+'T00:00:00');if(l.t=='w')e.setMonth(e.getMonth()+4);else e.setFullYear(e.getFullYear()+1);return e}
+function lvOn(d,s){const l=d.lv;if(!l||!l.s||s<l.s)return null;const e=lvEnd(d);return e&&s>=iso(e)?null:l}
+function lvIn(d,y,m){const l=d.lv;if(!l||!l.s)return null;if(l.s>ds(y,m,new Date(y,m,0).getDate()))return null;const e=lvEnd(d);return e&&iso(e)<=ds(y,m,1)?null:l}
+function skip(d,y,m,i){const s=ds(y,m,i);return S.hol.some(h=>h.d==s)||!!lvOn(d,s)}
+function lvNote(d,y,m){const l=lvIn(d,y,m);if(!l)return '';const e=lvEnd(d);return LN[l.t]+(e?' حتى '+e.toLocaleDateString('ar-EG'):' لأجل غير مسمى')}
+function alerts(only){const t=new Date(),a=[];
+if(!only&&S.hol.some(h=>h.d==iso(t)))a.push('اليوم إجازة رسمية');
+if(only||role=='admin'||role=='fp')S.doctors.forEach(d=>{if(only&&d.id!=only)return;const l=d.lv;if(!l||l.t!='w')return;const e=lvEnd(d);if(!e)return;const n=Math.ceil((e-t)/864e5);if(n>0&&n<=10)a.push((only?'':esc(d.name)+': ')+'تنتهي إجازة الوضع بعد '+n+' يوم ('+e.toLocaleDateString('ar-EG')+')')});
+return a.length?`<section class=card><h2>تنبيه</h2>${a.map(x=>`<p class=warn style="margin:4px 0">${x}</p>`).join('')}</section>`:''}
+function leaveCard(d){const l=d.lv,f=d.g=='f';
+const o=[['','بدون إجازة']].concat(f?[['w','إجازة وضع']]:[],[['f','رعاية أسرة']],f?[['c','رعاية طفل']]:[]);
+let h=`<section class=card><h2>الإجازات</h2><label>نوع الإجازة<select onchange="setLv(this.value)">${o.map(x=>`<option value="${x[0]}" ${(l?l.t:'')==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>`;
+if(l){h+=`<label>${l.t=='w'?'تاريخ الولادة':'تاريخ بداية الإجازة'}<input type=date value="${l.s||''}" onchange="upL('s',this.value)"></label>`;
+if(l.t!='w')h+=`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${l.ind?'checked':''} onchange="upL('ind',this.checked)">لأجل غير مسمى</label>`;
+const e=lvEnd(d);if(l.s)h+=`<p class=chips><span>${e?'الإجازة حتى '+e.toLocaleDateString('ar-EG'):'لأجل غير مسمى'}</span></p>`}
+return h+'</section>'}
+function setLv(v){const d=cur();if(!v)delete d.lv;else d.lv={t:v,s:'',ind:false};save();render()}
+function upL(k,v){cur().lv[k]=v;save();render()}
+function hol(){const hs=[...S.hol].sort((a,b)=>a.d<b.d?-1:1),ls=S.doctors.filter(d=>d.lv);
+return `<section class=card><h2>إجازة رسمية</h2><label>التاريخ<input type=date id=hd></label><label>الاسم (اختياري)<input id=hn placeholder="مثال: عيد الفطر"></label><button class=p onclick=addHol()>إضافة</button>${hs.map(h=>`<div class=day><span style="flex:1;width:auto">${new Date(h.d+'T00:00:00').toLocaleDateString('ar-EG')}${h.n?' – '+esc(h.n):''}</span><button class=d onclick="rmHol('${h.d}')">حذف</button></div>`).join('')}</section>
+<section class=card><h2>أطباء في إجازة<span class=n>${ls.length}</span></h2>${ls.map(d=>{const e=lvEnd(d);return `<button class=row onclick="tab='docs';edit='${d.id}';render()"><span>${esc(d.name)}</span><small>${LN[d.lv.t]}${e?' حتى '+e.toLocaleDateString('ar-EG'):(d.lv.s?' لأجل غير مسمى':' (لم يحدد التاريخ)')}</small></button>`}).join('')||'<small>لا يوجد</small>'}<p><small>لإضافة إجازة لطبيب، افتح بياناته من تبويب الأطباء.</small></p></section>`}
+function addHol(){const d=$('hd').value;if(!d){toast('اختار التاريخ');return}if(!S.hol.some(h=>h.d==d))S.hol.push({d,n:$('hn').value.trim()});save();render()}
+function rmHol(d){S.hol=S.hol.filter(h=>h.d!=d);save();render()}
+try{const th=localStorage.getItem('dsa_theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+function isDark(){const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function toggleTheme(){const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('dsa_theme',n)}catch(e){}render()}
+let headIn=false;
+function isFO(){const d=S.doctors.find(x=>x.id==me);return !!(d&&d.fo)}
+function welcome(){let t='أهلا بك';const d=role=='doc'&&me?S.doctors.find(x=>x.id==me):null;
+if(d)t+=(d.g=='f'?' دكتورة ':' دكتور ')+esc(d.name.replace(/^\s*(د\.?|دكتور(ة)?)\s+/,''));
+else if(role=='head'&&SES&&SES.name)t+=' '+esc(SES.name);
+return `<section class=card><h2>${t}</h2><small>مرحبا بك في قسم طب وجراحة الفم والأسنان – مستشفيات بنها الجامعية</small></section>`}
+function headLeaves(){if(role!='head')return '';const t=iso(new Date()),l=S.doctors.filter(d=>{if(!d.lv||!d.lv.s)return false;const e=lvEnd(d);return !e||iso(e)>t});
+return `<section class=card><h2>الأطباء في إجازة<span class=n>${l.length}</span></h2>${l.map(d=>{const e=lvEnd(d);return `<div class=day><span style="flex:1;width:auto">${esc(d.name)}<br><small>${LN[d.lv.t]}</small></span><small>${e?'تنتهي '+e.toLocaleDateString('ar-EG'):'لأجل غير مسمى'}</small></div>`}).join('')||'<small>لا يوجد أطباء في إجازة</small>'}</section>`}
+const SL={m:'صباحي',e:'مسائي'};
+const TL={l:'تأخير',x:'انصراف مبكر'};
+const MAXP=2;
+const canAll=()=>role=='admin'||role=='fp'||(role=='doc'&&isFO());
+let P={doc:'',rm:new Date().toISOString().slice(0,7),mon:new Date().toISOString().slice(0,7),date:'',sh:'',t:'',head:''};
+const fd=s=>{const[a,b,c]=s.split('-');return D[WD.indexOf(new Date(s+'T00:00:00').getDay())]+' '+(+c)+' '+MN[b-1]+' '+a};
+function pdays(d,y,m){const r=gen(d,y,m),o={};r.m.forEach(i=>(o[i]=o[i]||[]).push('m'));r.e.forEach(i=>(o[i]=o[i]||[]).push('e'));return o}
+function perms(){const all=canAll(),did=all?P.doc:me,d=S.doctors.find(x=>x.id==did);
+if(!P.mon)P.mon=new Date().toISOString().slice(0,7);
+if(!P.rm)P.rm=P.mon;const[ry,rm]=P.rm.split('-').map(Number),[y,m]=P.mon.split('-').map(Number),o=d?pdays(d,y,m):{},days=Object.keys(o).map(Number).sort((a,b)=>a-b);
+if(P.date&&o[P.date]&&o[P.date].length==1){const k0=o[P.date][0];P.sh=S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==ds(y,m,+P.date)&&x.s==k0)?'':k0}
+const dopts=sorted().map(x=>`<option value="${x.id}" ${x.id==(all?P.doc:me)?'selected':''}>${esc(x.name)}${all?' – '+esc(x.fp):''}</option>`).join('');
+const sel=all?`<label>الطبيب *<select class="${P.chk&&!P.doc?'bad':''}" onchange="P.doc=this.value;P.date='';P.sh='';render()"><option value="">اختر الطبيب</option>${dopts}</select></label>`:'';
+const dopt=days.map(i=>`<option value="${i}" ${P.date==i?'selected':''}>${fd(ds(y,m,i))} (${o[i].map(k=>SL[k]).join(' + ')})${o[i].every(k=>S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==ds(y,m,i)&&x.s==k))?' – مسجل':''}</option>`).join('');
+const tk=k=>S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==ds(y,m,+P.date)&&x.s==k);const sopt=(o[P.date]||[]).map(k=>`<option value="${k}" ${P.sh==k?'selected':''} ${tk(k)?'disabled':''}>${SL[k]}${tk(k)?' (مسجل له إذن)':''}</option>`).join('');
+const pc=d?S.perms.filter(x=>x.id!=P.eid&&x.d==did&&x.date.startsWith(P.mon)).length:0;
+let h=`<section class="card np"><h2>${P.eid?'تعديل إذن':'إضافة إذن'}</h2>${sel}
+<label>الشهر<input type=month value="${P.mon}" onchange="P.mon=this.value;P.date='';P.sh='';render()"></label>
+<label>التاريخ * (من أيام الطبيب فقط)<select class="${P.chk&&!P.date?'bad':''}" onchange="P.date=this.value;P.sh='';render()"><option value="">${d?(days.length?'اختر التاريخ':'لا توجد أيام عمل في هذا الشهر'):'اختر الطبيب أولا'}</option>${dopt}</select></label>
+<label>الشيفت *<select class="${P.chk&&!P.sh?'bad':''}" onchange="P.sh=this.value"><option value="">اختر الشيفت</option>${sopt}</select></label>
+<label>نوع الإذن *<select class="${P.chk&&!P.t?'bad':''}" onchange="P.t=this.value"><option value="">اختر النوع</option>${Object.keys(TL).map(k=>`<option value="${k}" ${P.t==k?'selected':''}>${TL[k]}</option>`).join('')}</select></label>
+<label>اسم رئيس اليوم *<input class="${P.chk&&!P.head.trim()?'bad':''}" value="${esc(P.head)}" oninput="P.head=this.value"></label>
+${d?(pc>=MAXP?`<p class=warn>وصل الطبيب للحد الأقصى (${MAXP} إذونات) في هذا الشهر</p>`:`<p><small>الإذونات المسجلة هذا الشهر: ${pc} من ${MAXP}</small></p>`):''}<div class=btns><button class=p onclick=addPerm() ${pc>=MAXP?'disabled':''}>${P.eid?'حفظ التعديل':'تسجيل الإذن'}</button>${P.eid?'<button onclick="cancelEdit()">إلغاء</button>':''}</div></section>`;
+const L=S.perms.filter(x=>all?x.date.startsWith(P.rm):x.d==me).map(x=>({x,d:S.doctors.find(z=>z.id==x.d)||{name:'(محذوف)',fp:''}})).sort((a,b)=>a.x.date<b.x.date?-1:a.x.date>b.x.date?1:a.d.name.localeCompare(b.d.name,'ar'));
+let k=0;
+const rows=L.map(({x,d})=>{k++;return all?`<tr><td>${k}</td><td class=nm>${esc(d.name)}</td><td>${esc(d.fp)}</td><td>${fd(x.date)}</td><td>${SL[x.s]}</td><td>${TL[x.t]||'—'}</td><td>${esc(x.h)}</td><td class=np><button onclick="editPerm('${x.id}')">تعديل</button> <button class=d onclick="delPerm('${x.id}')">${armed=='p'+x.id?'تأكيد':'حذف'}</button></td></tr>`:`<tr><td>${k}</td><td>${fd(x.date)}</td><td>${SL[x.s]}</td><td>${TL[x.t]||'—'}</td><td>${esc(x.h)}</td></tr>`}).join('')||`<tr><td colspan=8>لا توجد إذونات</td></tr>`;
+const head=all?`<div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الإذونات – ${MN[rm-1]} ${ry}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>`:`<h2>إذوناتي<span class=n>${L.length}</span></h2>`;
+const th=all?`<th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>التاريخ</th><th>الشيفت</th><th>النوع</th><th>رئيس اليوم</th><th class=np></th>`:`<th>م</th><th>التاريخ</th><th>الشيفت</th><th>النوع</th><th>رئيس اليوم</th>`;
+return h+(all?`<section class="card np"><label>شهر التقرير (اختر شهر قديم لعرض إذوناته)<input type=month value="${P.rm}" onchange="if(this.value){P.rm=this.value;render()}"></label><div class=btns><button class=p onclick="dlPdf('permissions-${ry}-${p2(rm)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>`:'')+`<section class="card rp">${head}<div class=tw><table class=auto><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${all?'<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div>':''}</section>`}
+function addPerm(){const all=canAll(),did=all?P.doc:me,[y,m]=P.mon.split('-').map(Number);
+const miss=[];if(!did)miss.push('الطبيب');if(!P.date)miss.push('التاريخ');if(!P.sh)miss.push('الشيفت');if(!P.t)miss.push('نوع الإذن');if(!P.head.trim())miss.push('اسم رئيس اليوم');if(miss.length){P.chk=true;render();toast('مطلوب: '+miss.join('، '));return}
+if(S.perms.filter(x=>x.id!=P.eid&&x.d==did&&x.date.startsWith(P.mon)).length>=MAXP){toast('وصل الطبيب للحد الأقصى: '+MAXP+' إذونات في الشهر');return}const date=ds(y,m,+P.date);if(S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==date&&x.s==P.sh)){toast('يوجد إذن مسجل لهذا الشيفت بالفعل');return}
+const rec={d:did,date,s:P.sh,t:P.t,h:P.head.trim()},nid=did+'_'+date+'_'+P.sh;if(P.eid){const o_=S.perms.find(z=>z.id==P.eid);Object.assign(o_,rec);o_.id=nid}else S.perms.push({id:nid,...rec});P.date='';P.sh='';P.t='';P.head='';P.chk=false;P.rm=P.mon;const was=P.eid;P.eid='';save();toast(was?'تم تعديل الإذن':'تم تسجيل الإذن');render()}
+function editPerm(id){const x=S.perms.find(z=>z.id==id);if(!x)return;P.eid=id;P.doc=x.d;P.mon=x.date.slice(0,7);P.date=String(+x.date.slice(8));P.sh=x.s;P.t=x.t||'';P.head=x.h;P.chk=false;render();window.scrollTo(0,0)}
+function cancelEdit(){P.eid='';P.date='';P.sh='';P.t='';P.head='';P.chk=false;render()}
+function delPerm(id){if(!ask('p'+id))return;S.perms=S.perms.filter(x=>x.id!=id);save();render()}
+async function dlPdf(fname){
+const el=document.querySelector('.rp');if(!el){toast('لا يوجد تقرير');return}
+if(!window.html2canvas||!window.jspdf){toast('مكتبة PDF لم تُحمَّل، تأكد من الإنترنت وحاول مرة أخرى');return}
+toast('جاري تجهيز الملف...');
+const box=document.createElement('div');box.className='pdfbox';
+box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;padding:28px;direction:rtl';
+box.appendChild(el.cloneNode(true));document.body.appendChild(box);
+try{
+const S2=2,cv=await window.html2canvas(box,{scale:S2,backgroundColor:'#ffffff'});
+const bt=box.getBoundingClientRect().top,rows=[...box.querySelectorAll('tbody tr')].map(r=>(r.getBoundingClientRect().bottom-bt)*S2);
+const th=box.querySelector('thead'),hr=th?th.getBoundingClientRect():null,hy=hr?(hr.top-bt)*S2:0,hh=hr?hr.height*S2:0;
+const W=cv.width,H=cv.height,m=10,cw=210-2*m,per=Math.floor(W*(297-2*m)/cw),{jsPDF}=window.jspdf,pdf=new jsPDF('p','mm','a4');
+let y=0,first=true;
+while(y<H){const off=first?0:hh,room=per-off;let h=Math.min(room,H-y);
+if(y+h<H){const fit=rows.filter(b=>b>y+20&&b<=y+room);if(fit.length)h=fit[fit.length-1]-y}
+const pc=document.createElement('canvas');pc.width=W;pc.height=off+h;const cx=pc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,pc.height);
+if(!first&&hh)cx.drawImage(cv,0,hy,W,hh,0,0,W,hh);
+cx.drawImage(cv,0,y,W,h,0,off,W,h);
+if(!first)pdf.addPage();first=false;
+pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',m,m,cw,pc.height*cw/W);y+=h}
+const url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('تم تحميل الملف')
+}catch(e){toast('تعذر إنشاء الملف، جرّب الطباعة')}
+finally{box.remove()}}
+let R={batches:{},doctors:{},hol:{},perms:{}};
+const RL={admin:'أدمن',fp:'مسؤول البصمة',doc:'طبيب',head:'رئيس القسم'};
+let LU='';
+const cols=()=>({batches:S.batches.map((b,i)=>({...b,o:i})),doctors:S.doctors,hol:S.hol.map(h=>({...h,id:h.d})),perms:S.perms});
+const toMap=a=>{const m={};a.forEach(x=>m[x.id]=JSON.stringify(x));return m};
+function errMsg(e){const c=(e&&e.code)||'';
+if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return 'اسم المستخدم أو كلمة المرور غير صحيحة';
+if(/too-many-requests/.test(c))return 'محاولات كثيرة، انتظر قليلا ثم حاول';
+if(/email-already-in-use/.test(c))return 'اسم المستخدم مستخدم بالفعل';
+if(/weak-password/.test(c))return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
+if(/permission-denied/.test(c))return 'لا توجد صلاحية لهذا الإجراء';
+if(/requires-recent-login/.test(c))return 'سجّل الخروج وادخل من جديد ثم أعد المحاولة';
+if(/network/.test(c))return 'لا يوجد اتصال بالإنترنت';
+return 'حدث خطأ، حاول مرة أخرى'}
+function save(){if(!SES||!window.BE||role=='head')return;const c=cols(),ops=[];
+for(const k in c){if(!GOT[k])continue;const cur=toMap(c[k]);
+for(const id in cur)if(R[k][id]!==cur[id])ops.push({op:'set',c:k,id,data:JSON.parse(cur[id])});
+for(const id in R[k])if(!(id in cur))ops.push({op:'del',c:k,id});
+R[k]=cur}
+if(ops.length)BE.write(ops).catch(e=>toast(errMsg(e)))}
+function APPLY(c,arr,pend){
+if(c=='users')S.users=arr;
+else{if(c=='batches')S.batches=arr.sort((a,b)=>(a.o||0)-(b.o||0)).map(({o,...r})=>r);
+else if(c=='hol')S.hol=arr.map(({id,...r})=>r);
+else S[c]=arr;
+R[c]=toMap(cols()[c])}
+const first=!GOT[c];GOT[c]=1;if(first||!pend)render()}
+function APP_SET(s){SES=s;GOT={};R={batches:{},doctors:{},hol:{},perms:{}};S={batches:[],doctors:[],hol:[],perms:[],users:[]};
+if(s){role=s.role;me=s.doctorId||null;headIn=true;tab='home';edit=null;P.eid='';P.doc='';pwOpen=false;LERR=''}
+render()}
+function APP_ERR(m){LERR=m;render()}
+function loginView(){return `<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()">${isDark()?'☀ فاتح':'☾ داكن'}</button></div></header>
+<main><section class=card><h2>تسجيل الدخول</h2><label>اسم المستخدم (رقم البصمة للأطباء)<input id=lu value="${esc(LU)}" autocomplete=username autocapitalize=none></label>
+<label>كلمة المرور<input id=lp type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin2()"></label>${LERR?`<p class=warn>${LERR}</p>`:''}<button class=p onclick=doLogin2()>دخول</button></section></main>`}
+async function doLogin2(){const u=$('lu').value,p=$('lp').value;LU=u;
+if(!u.trim()||!p){LERR='اكتب اسم المستخدم وكلمة المرور';render();return}
+if(!window.BE){toast('جاري التحميل، حاول بعد ثواني');return}
+LERR='';toast('جاري الدخول...');try{await BE.login(u,p)}catch(e){LERR=errMsg(e);render()}}
+function logout(){if(window.BE)BE.logout()}
+function pwCard(){return `<section class=card><h2>تغيير كلمة المرور</h2><label>كلمة المرور الجديدة<input id=npw type=password autocomplete=new-password></label><button class=p onclick=chgPw()>حفظ</button></section>`}
+async function chgPw(){const p=$('npw').value;if(p.length<6){toast('6 أحرف على الأقل');return}try{await BE.changePw(p);pwOpen=false;toast('تم تغيير كلمة المرور');render()}catch(e){toast(errMsg(e))}}
+function doctorAcct(d){if(role!='admin')return '';
+return `<section class=card><h2>حساب الدخول</h2><small>اسم المستخدم: ${esc(d.fp)}</small>${d.acct?'<p><small>الحساب مفعل</small></p>':'<p class=warn>لا يوجد حساب بعد</p>'}
+<label>${d.acct?'كلمة مرور جديدة (إعادة تعيين)':'كلمة المرور'}<input id=ap autocomplete=off></label><button class=p onclick="mkDoc('${d.id}')">${d.acct?'إعادة تعيين كلمة المرور':'إنشاء الحساب'}</button></section>`}
+async function mkDoc(id){const d=S.doctors.find(x=>x.id==id),pw=$('ap').value;if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');return}
+try{toast('جاري التنفيذ...');const old=d.acct,n=await BE.mk({u:d.fp,pw,role:'doc',name:d.name,doctorId:d.id});if(old)BE.dropUser(old);d.acct=n;save();toast('تم');render()}catch(e){toast(errMsg(e))}}
+function bulkAcct(){if(role!='admin')return '';const n=S.doctors.filter(d=>!d.acct).length;
+return `<details class=card><summary><b>حسابات الدخول للأطباء</b><span class=n>${n}</span></summary><small>ينشئ حسابا لكل طبيب ليس له حساب، واسم المستخدم هو رقم البصمة.</small>
+<label>كلمة المرور المبدئية (6 أحرف على الأقل)<input id=bp autocomplete=off></label><button class=p onclick=bulkMk()>إنشاء الحسابات (${n})</button></details>`}
+async function bulkMk(){const pw=$('bp').value;if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');return}
+const l=S.doctors.filter(d=>!d.acct);let ok=0,bad=0;
+for(const d of l){try{toast('جاري الإنشاء '+(ok+bad+1)+' من '+l.length);d.acct=await BE.mk({u:d.fp,pw,role:'doc',name:d.name,doctorId:d.id});ok++}catch(e){bad++}}
+save();toast('تم إنشاء '+ok+(bad?' وفشل '+bad:''));render()}
+function acctCard(){if(role!='admin')return '';const us=(S.users||[]).filter(u=>u.role!='doc');
+return `<section class=card><h2>حسابات الإدارة</h2>${us.map(u=>`<div class=day><span style="flex:1;width:auto">${esc(u.name)}<br><small>${RL[u.role]||''} – ${esc(u.u)}</small></span><button class=d onclick="delStaff('${u.id}')">${armed=='u'+u.id?'تأكيد':'حذف'}</button></div>`).join('')||'<small>لا توجد حسابات</small>'}
+<label>النوع<select id=sr><option value=head>رئيس القسم</option><option value=fp>مسؤول البصمة</option><option value=admin>أدمن</option></select></label>
+<label>الاسم (يظهر في رسالة الترحيب)<input id=sn></label><label>اسم المستخدم (حروف إنجليزية أو أرقام)<input id=su autocomplete=off autocapitalize=none></label>
+<label>كلمة المرور<input id=sp autocomplete=off></label><button class=p onclick=addStaff()>إنشاء الحساب</button></section>`}
+async function addStaff(){const role_=$('sr').value,name=$('sn').value.trim(),u=$('su').value.trim().toLowerCase(),pw=$('sp').value;
+if(!name||!/^[a-z0-9._-]+$/.test(u)||u=='admin'){toast('اكتب الاسم واسم مستخدم صحيح (إنجليزي أو أرقام)');return}
+if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');return}
+try{toast('جاري الإنشاء...');await BE.mk({u,pw,role:role_,name});toast('تم إنشاء الحساب');render()}catch(e){toast(errMsg(e))}}
+function delStaff(id){if(!ask('u'+id))return;BE.dropUser(id).then(()=>toast('تم الحذف')).catch(e=>toast(errMsg(e)))}
+function getS(){return S}
+function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
+for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
+if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
+if(v.includes('m'))r.m.push(i);if(v.includes('e'))r.e.push(i)}return r}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+
+function home(){let h=welcome()+alerts();
+WD.forEach((w,i)=>{const s=['m','e'].map(k=>{const l=sorted().filter(d=>(d.w[w]||'').includes(k)&&!lvOn(d,iso(new Date())));
+return `<div class="sh ${k}"><b>${k=='m'?'صباحي ٩ – ٢':'مسائي ٢ – ٦:٣٠'}</b><span class=n>${l.length}</span><div class=chips>${l.map(d=>`<span>${esc(d.name)}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>`}).join('');
+h+=`<section class="card${w==new Date().getDay()?' today':''}"><h2>${D[i]}${w==new Date().getDay()?'<span class=n>اليوم</span>':''}</h2>${s}</section>`});
+const t=new Date(),tw=t.getDay(),tk=Math.floor((t.getDate()-1)/7)+1,offs=sorted().filter(d=>d.w[tw]&&!lvOn(d,iso(t))&&d.o.some(o=>o.wd==tw&&o.wk==tk));
+h+=`<section class=card><h2>الراحة اليوم<span class=n>${offs.length}</span></h2><small>${D[WD.indexOf(tw)]} ${t.toLocaleDateString('ar-EG')}</small><div class=chips>${offs.map(d=>`<span>${esc(d.name)} (${(d.w[tw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة اليوم</i>'}</div></section>`;
+const u=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),uw=u.getDay(),uk=Math.floor((u.getDate()-1)/7)+1,offs2=sorted().filter(d=>d.w[uw]&&!lvOn(d,iso(u))&&d.o.some(o=>o.wd==uw&&o.wk==uk));
+h+=`<section class=card><h2>الراحة غدا<span class=n>${offs2.length}</span></h2><small>${D[WD.indexOf(uw)]} ${u.toLocaleDateString('ar-EG')}</small><div class=chips>${offs2.map(d=>`<span>${esc(d.name)} (${(d.w[uw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة غدا</i>'}</div></section>`;
+h+=headLeaves();
+return h}
+
+const bopts=sel=>S.batches.map(b=>`<option value="${b.id}" ${b.id==sel?'selected':''}>${esc(b.name)}</option>`).join('');
+let qry='';
+const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'').trim();
+function dlist(){const k=norm(qry);let h='',n=0;
+S.batches.forEach(b=>{const l=S.doctors.filter(d=>d.b==b.id&&(!k||norm(d.name).includes(k)||norm(d.fp).includes(k)));if(!l.length)return;n+=l.length;
+h+=`<section class=card><h2>${esc(b.name)}<span class=n>${l.length}</span></h2>${l.map(d=>`<button class=row onclick="edit='${d.id}';render()"><span>${esc(d.name)}</span><small>بصمة ${esc(d.fp)}${cnt(d)!=b.spw?' ⚠ الشيفتات '+cnt(d)+' من '+b.spw:''}</small></button>`).join('')}</section>`});
+return (k?`<p><small>نتائج البحث: ${n}</small></p>`:'')+(h||'<section class=card><small>لا توجد نتائج</small></section>')}
+function qs(v){qry=v;$('dl').innerHTML=dlist()}
+function docs(){if(edit)return editor();
+return `<section class=card><input id=sq type=search placeholder="ابحث بالاسم أو رقم البصمة" value="${esc(qry)}" oninput="qs(this.value)"></section><div id=dl>${dlist()}</div>
+<details class=card><summary><b>إضافة أطباء</b></summary><label>الدفعة<select id=nb>${bopts()}</select></label><label>اسم الطبيب ثم رقم البصمة، كل طبيب في سطر<textarea id=nl rows=5 placeholder="أحمد محمد 1024&#10;سارة علي 1031"></textarea></label><button class=p onclick=bulk()>إضافة الأطباء</button></details>${bulkAcct()}`}
+
+function bulk(){const b=$('nb').value;let n=0;
+$('nl').value.split('\n').forEach(t=>{const m=t.trim().match(/^(.*?)[\s,،\-–]+(\d+)$/);if(m&&m[1].trim()){S.doctors.push({id:uid(),name:m[1].trim(),fp:m[2],b,w:{},o:[]});n++}});
+if(!n){toast('اكتب الاسم ثم رقم البصمة في كل سطر');return}
+save();toast('تمت إضافة '+n+' طبيب');render()}
+
+function editor(){const d=S.doctors.find(x=>x.id==edit);if(!d){edit=null;return docs()}
+const b=S.batches.find(x=>x.id==d.b)||{spw:0,off:false};
+const rows=WD.map((w,i)=>{const v=d.w[w]||'';return `<div class=day><span>${D[i]}</span>
+<label><input type=checkbox ${v.includes('m')?'checked':''} onchange="tg(${w},'m',this.checked)">صباحي</label>
+<label><input type=checkbox ${v.includes('e')?'checked':''} onchange="tg(${w},'e',this.checked)">مسائي</label></div>`}).join('');
+const offs=b.off?`<section class=card><h2>أيام الراحة</h2>${d.o.map((o,i)=>`<div class=day><span style="width:auto;flex:1">${D[WD.indexOf(o.wd)]} ${ORD[o.wk-1]} من الشهر</span><button class=d onclick="rmOff(${i})">حذف</button></div>`).join('')||'<small>لم تُحدد أيام راحة</small>'}
+<div class=btns><select id=ow>${WD.map((w,i)=>d.w[w]?`<option value=${w}>${D[i]}</option>`:'').join('')}</select><select id=ok>${ORD.map((x,i)=>`<option value=${i+1}>${x}</option>`).join('')}</select><button class=p onclick=addOff()>إضافة</button></div></section>`:'';
+return `<section class=card><h2>بيانات الطبيب</h2>
+<label>الاسم<input value="${esc(d.name)}" onchange="upd('name',this.value)"></label>
+<label>رقم البصمة<input value="${esc(d.fp)}" inputmode=numeric onchange="upd('fp',this.value)"></label>
+<label>النوع<select onchange="upd('g',this.value);render()"><option value=m ${d.g!='f'?'selected':''}>ذكر</option><option value=f ${d.g=='f'?'selected':''}>أنثى</option></select></label>${nurseBlock(d)}<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.tr?'checked':''} onchange="upd('tr',this.checked)">ساعة سفر</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.ex?'checked':''} onchange="upd('ex',this.checked)">معفى من البصمة</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.fo?'checked':''} onchange="upd('fo',this.checked)">مسؤول البصمة (يستخرج التقارير)</label>
+<label>الدفعة<select onchange="upd('b',this.value);render()">${bopts(d.b)}</select></label></section>
+<section class=card><h2>الأيام الأسبوعية</h2>${rows}${cnt(d)!=b.spw?`<p class=warn>عدد الشيفتات ${cnt(d)} والمطلوب للدفعة ${b.spw}</p>`:''}</section>${offs}
+${leaveCard(d)}${doctorAcct(d)}<div class=btns><button class=p onclick="edit=null;render()">رجوع</button><button class=d onclick="delDoc()">${armed=='del'?'اضغط للتأكيد':'حذف الطبيب'}</button></div>`}
+const cur=()=>S.doctors.find(x=>x.id==edit);
+function nurseEnd(d){if(d.g!='f'||!d.nu||!d.bd)return null;const t=new Date(d.bd);t.setFullYear(t.getFullYear()+2);return t}
+function nurse(d,y,m){const e=nurseEnd(d);return !!e&&new Date(d.bd)<=new Date(y,m,0)&&e>new Date(y,m-1,1)}
+function offDays(d,y,m){const r=[],n=new Date(y,m,0).getDate();for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(v&&!skip(d,y,m,i)&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))r.push(i+' ('+v.split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')+')')}return r}
+function mineNotes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);if(nurse(d,y,m))a.push('ساعة رضاعة مفعلة حتى '+nurseEnd(d).toLocaleDateString('ar-EG'));if(d.tr)a.push('ساعة سفر');return a.join('، ')}
+function notes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);if(d.ex)a.push('معفى من البصمة');if(nurse(d,y,m)){const e=nurseEnd(d),last=e.getFullYear()==y&&e.getMonth()==m-1;a.push('ساعة رضاعة'+(last?' (تنتهي '+e.getDate()+'/'+m+')':''))}if(d.tr)a.push('ساعة سفر');return a.join('، ')}
+function nurseBlock(d){if(d.g!='f')return '';const e=nurseEnd(d);
+return `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.nu?'checked':''} onchange="upd('nu',this.checked);render()">ساعة رضاعة</label>${d.nu?`<label>تاريخ ميلاد الطفل<input type=date value="${d.bd||''}" onchange="upd('bd',this.value);render()"></label>${e?(e>new Date()?`<p class=chips><span>ساعة الرضاعة مفعلة حتى ${e.toLocaleDateString('ar-EG')}</span></p>`:'<p class=warn>انتهت ساعة الرضاعة تلقائيا</p>'):''}`:''}`}
+function upd(k,v){cur()[k]=v;save()}
+function tg(w,k,on){const d=cur();let v=d.w[w]||'';v=v.replace(k,'');if(on)v+=k;v=v.split('').sort().reverse().join('');if(v)d.w[w]=v;else delete d.w[w];d.o=d.o.filter(o=>d.w[o.wd]);save();render()}
+function addOff(){if(!$('ow').value){toast('اختار أيام الطبيب الأول');return}cur().o.push({wd:+$('ow').value,wk:+$('ok').value});save();render()}
+function rmOff(i){cur().o.splice(i,1);save();render()}
+let armed='';
+function ask(k){if(armed==k){armed='';return true}armed=k;render();setTimeout(()=>{if(armed==k){armed='';render()}},4000);return false}
+function delDoc(){if(!ask('del'))return;const dd=S.doctors.find(x=>x.id==edit);if(dd&&dd.acct&&window.BE)BE.dropUser(dd.acct);S.doctors=S.doctors.filter(x=>x.id!=edit);edit=null;save();render()}
+
+function bat(){return S.batches.map((b,i)=>`<section class=card><div class=btns style="margin:0 0 6px"><b style="flex:1">${esc(b.name)}</b><button onclick="mv(${i})">▲</button><button class=d onclick="rmB(${i})">حذف</button></div>
+<label>اسم الدفعة<input value="${esc(b.name)}" onchange="ub(${i},'name',this.value)"></label>
+<label>عدد الشيفتات في الأسبوع<input type=number min=0 max=14 value=${b.spw} onchange="ub(${i},'spw',+this.value)"></label>
+<label style="display:flex;gap:8px;align-items:center"><input type=checkbox ${b.off?'checked':''} onchange="ub(${i},'off',this.checked);render()">لها أيام راحة</label>
+${b.off?`<label>عدد شيفتات الراحة في الشهر<input type=number min=0 value=${b.offN} onchange="ub(${i},'offN',+this.value)"></label>`:''}</section>`).join('')
++`<div class=btns><button class=p onclick=addB()>إضافة دفعة</button></div>`+acctCard()}
+function ub(i,k,v){S.batches[i][k]=v;save()}
+function mv(i){if(i>0){[S.batches[i-1],S.batches[i]]=[S.batches[i],S.batches[i-1]];save();render()}}
+function rmB(i){if(S.doctors.some(d=>d.b==S.batches[i].id)){toast('انقل أطباء الدفعة أولا');return}S.batches.splice(i,1);save();render()}
+function addB(){S.batches.push({id:uid(),name:'دفعة جديدة',spw:2,off:false,offN:0});save();render()}
+
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function rep(){if(!mon)mon=new Date().toISOString().slice(0,7);const[y,m]=mon.split('-').map(Number);
+let rows='',k=0,last='';
+sorted(y,m).forEach(d=>{const z=d.ex||lvIn(d,y,m),g=z?'z':d.b;
+if(g!=last){last=g;const b=S.batches.find(x=>x.id==d.b);rows+=`<tr class=g><td colspan=6>${z?'معفى من البصمة / في إجازة':esc(b?b.name:'')}</td></tr>`}
+const r=d.ex?{m:[],e:[]}:gen(d,y,m);k++;
+rows+=`<tr><td>${k}</td><td class=nm>${esc(d.name)}</td><td>${esc(d.fp)}</td><td>${r.m.join('، ')||'—'}</td><td>${r.e.join('، ')||'—'}</td><td>${notes(d,y,m)}</td></tr>`});
+if(!rows)rows='<tr><td colspan=6>لا يوجد أطباء</td></tr>';
+return `<section class="card np"><label>الشهر<input type=month value="${mon}" onchange="mon=this.value;render()"></label><div class=btns><button class=p onclick="dlPdf('shifts-${y}-${p2(m)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>
+<section class="card rp"><div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الشيفتات الشهري – ${MN[m-1]} ${y}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>
+<div class=tw><table><colgroup><col style="width:6%"><col style="width:23%"><col style="width:11%"><col style="width:22%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>الصباحي (٩ – ٢)</th><th>المسائي (٢ – ٦:٣٠)</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div></section>`}
+
+function mine(){const d=S.doctors.find(x=>x.id==me);
+let h='';
+if(!d)return '<section class=card><small>لم يتم ربط حسابك ببيانات طبيب</small></section>';if(!mon)mon=new Date().toISOString().slice(0,7);const[y,m]=mon.split('-').map(Number),r=gen(d,y,m),od=offDays(d,y,m),nt=mineNotes(d,y,m);
+return h+alerts(me)+`<section class=card><label>الشهر<input type=month value="${mon}" onchange="mon=this.value;render()"></label>
+<div class="sh m"><b>الصباحي</b><span class=n>${r.m.length}</span><div class=chips>${r.m.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>
+<div class="sh e"><b>المسائي</b><span class=n>${r.e.length}</span><div class=chips>${r.e.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div></section>
+<section class=card><h2>أيام الراحة<span class=n>${od.length}</span></h2><div class=chips>${od.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد راحة في هذا الشهر</i>'}</div></section>${nt?`
+<section class=card><h2>ملاحظات</h2><div class=chips>${nt.split('، ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}`}
+
+function render(){
+if(!SES){$('app').innerHTML=loginView();return}
+const T={admin:[['home','الرئيسية'],['docs','الأطباء'],['bat','الدفعات'],['hol','الإجازات'],['perms','الإذونات'],['rep','التقرير']],fp:[['home','الرئيسية'],['perms','الإذونات'],['rep','التقرير']],doc:[['home','الرئيسية'],['mine','جدولي'],['perms','الإذونات']].concat(isFO()?[['rep','التقرير']]:[]),head:[['home','الرئيسية']]}[role]||[['home','الرئيسية']];
+if(!T.some(t=>t[0]==tab))tab='home';
+const V=!GOT.doctors?'<section class=card><small>جاري تحميل البيانات...</small></section>':{home,docs,bat,hol,perms,rep,mine}[tab]();
+$('app').innerHTML=`<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()" aria-label="تغيير الوضع">${isDark()?'☀ فاتح':'☾ داكن'}</button></div>
+<div class=top><p style="margin:0">${esc(SES.name||'')} – ${RL[role]||''}</p><div class=btns style="margin:0"><button class=th onclick="pwOpen=!pwOpen;render()">كلمة المرور</button><button class=th onclick="logout()">خروج</button></div></div></header>
+<main>${pwOpen?pwCard():''}${V}</main><nav class=np>${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';edit=null;render()">${t[1]}</button>`).join('')}</nav>`}
+render();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyClpmNj5juQMpdyfIfEGEY0cwcxDxI8hRY",authDomain:"benha-dental.firebaseapp.com",projectId:"benha-dental",storageBucket:"benha-dental.firebasestorage.app",messagingSenderId:"218316134850",appId:"1:218316134850:web:2b73a84e68e7fd009cde5b"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const secAuth=getAuth(initializeApp(cfg,'sec'));
+const ADMIN='admin@benha-dental.app',DOM='@benha-dental.app';
+let unsubs=[],permUnsub=null,fullPerms=false;
+const stop=()=>{unsubs.forEach(f=>f());unsubs=[];permUnsub=null;fullPerms=false};
+const arr=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+function listen(name,q,after){const f=onSnapshot(q||collection(db,name),s=>{window.APPLY(name,arr(s),s.metadata.hasPendingWrites);if(after)after()},e=>console.warn(name,e));unsubs.push(f);return f}
+function listenPerms(all,ses){if(permUnsub)permUnsub();permUnsub=listen('perms',all?collection(db,'perms'):query(collection(db,'perms'),where('d','==',ses.doctorId)))}
+window.BE={ready:true,
+login:async(u,p)=>{u=u.trim().toLowerCase();let email;
+if(u=='admin')email=ADMIN;else{const s=await getDoc(doc(db,'ver',u));const v=s.exists()?s.data().v:0;email=u+(v?'-'+v:'')+DOM}
+await signInWithEmailAndPassword(auth,email,p)},
+logout:()=>signOut(auth),
+write:async ops=>{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>{const r=doc(db,o.c,o.id);if(o.op=='set')b.set(r,o.data);else b.delete(r)});await b.commit()}},
+mk:async({u,pw,role,name,doctorId})=>{u=u.trim().toLowerCase();
+const vs=await getDoc(doc(db,'ver',u));const v=vs.exists()?vs.data().v+1:0;
+const c=await createUserWithEmailAndPassword(secAuth,u+(v?'-'+v:'')+DOM,pw);const uid=c.user.uid;await signOut(secAuth);
+await setDoc(doc(db,'users',uid),{role,name,u,doctorId:doctorId||null});await setDoc(doc(db,'ver',u),{v});return uid},
+dropUser:uid=>deleteDoc(doc(db,'users',uid)),
+changePw:p=>updatePassword(auth.currentUser,p)};
+onAuthStateChanged(auth,async u=>{stop();
+if(!u){window.APP_SET(null);return}
+try{let ses;
+if(u.email==ADMIN)ses={role:'admin',name:'مدير النظام'};
+else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists()){await signOut(auth);window.APP_ERR('هذا الحساب غير مفعّل');return}
+const d=s.data();ses={role:d.role,name:d.name,doctorId:d.doctorId}}
+window.APP_SET(ses);
+listen('doctors',null,()=>{if(ses.role=='doc'&&!fullPerms&&window.getS().doctors.some(d=>d.id==ses.doctorId&&d.fo)){fullPerms=true;listenPerms(true,ses)}});
+listen('batches');listen('hol');
+if(ses.role=='admin')listen('users');
+if(ses.role=='admin'||ses.role=='fp')listenPerms(true,ses);else if(ses.role=='doc')listenPerms(false,ses);
+}catch(e){console.warn(e);window.APP_ERR('تعذر تحميل البيانات، تأكد من الاتصال وقواعد الأمان')}});
+</script>
+</body>
+</html>
