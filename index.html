@@ -261,6 +261,13 @@ if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');retu
 try{toast('جاري الإنشاء...');await BE.mk({u,pw,role:role_,name});toast('تم إنشاء الحساب');render()}catch(e){toast(errMsg(e))}}
 function delStaff(id){if(!ask('u'+id))return;BE.dropUser(id).then(()=>toast('تم الحذف')).catch(e=>toast(errMsg(e)))}
 function getS(){return S}
+const rk=d=>d.r==null?1e9:d.r;
+const sortedHome=()=>{const f=d=>lvOn(d,iso(new Date()));return [...S.doctors].sort((a,b)=>(f(a)?1:0)-(f(b)?1:0)||rk(a)-rk(b)||bi(a)-bi(b)||a.name.localeCompare(b.name,'ar'))};
+let ordOpen=false;
+function ordCard(){if(role!='admin')return '';const l=sortedHome();
+return `<details class=card ${ordOpen?'open':''} ontoggle="ordOpen=this.open"><summary><b>ترتيب الظهور في الجدول العام</b></summary><small>ده ترتيب ظهور الأطباء داخل كل يوم في الرئيسية. ▲▼ لتحريك طبيب مكان واحد، و⤒ لنقله لأول القائمة.</small>${l.map((d,i)=>`<div class=day><span style="flex:1;width:auto">${i+1}. ${esc(d.name)}</span><button onclick="mvD('${d.id}',-1)">▲</button><button onclick="mvD('${d.id}',1)">▼</button><button onclick="mvD('${d.id}',0)">⤒</button></div>`).join('')}</details>`}
+function mvD(id,dir){const l=sortedHome(),i=l.findIndex(d=>d.id==id);if(i<0)return;const j=dir==0?0:i+dir;if(j<0||j>=l.length||j==i)return;
+const [x]=l.splice(i,1);l.splice(j,0,x);l.forEach((d,k)=>d.r=k);save();render()}
 function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
 for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
 if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
@@ -268,12 +275,12 @@ if(v.includes('m'))r.m.push(i);if(v.includes('e'))r.e.push(i)}return r}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
 
 function home(){let h=welcome()+alerts();
-WD.forEach((w,i)=>{const s=['m','e'].map(k=>{const l=sorted().filter(d=>(d.w[w]||'').includes(k)&&!lvOn(d,iso(new Date())));
+WD.forEach((w,i)=>{const s=['m','e'].map(k=>{const l=sortedHome().filter(d=>(d.w[w]||'').includes(k)&&!lvOn(d,iso(new Date())));
 return `<div class="sh ${k}"><b>${k=='m'?'صباحي ٩ – ٢':'مسائي ٢ – ٦:٣٠'}</b><span class=n>${l.length}</span><div class=chips>${l.map(d=>`<span>${esc(d.name)}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>`}).join('');
 h+=`<section class="card${w==new Date().getDay()?' today':''}"><h2>${D[i]}${w==new Date().getDay()?'<span class=n>اليوم</span>':''}</h2>${s}</section>`});
-const t=new Date(),tw=t.getDay(),tk=Math.floor((t.getDate()-1)/7)+1,offs=sorted().filter(d=>d.w[tw]&&!lvOn(d,iso(t))&&d.o.some(o=>o.wd==tw&&o.wk==tk));
+const t=new Date(),tw=t.getDay(),tk=Math.floor((t.getDate()-1)/7)+1,offs=sortedHome().filter(d=>d.w[tw]&&!lvOn(d,iso(t))&&d.o.some(o=>o.wd==tw&&o.wk==tk));
 h+=`<section class=card><h2>الراحة اليوم<span class=n>${offs.length}</span></h2><small>${D[WD.indexOf(tw)]} ${t.toLocaleDateString('ar-EG')}</small><div class=chips>${offs.map(d=>`<span>${esc(d.name)} (${(d.w[tw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة اليوم</i>'}</div></section>`;
-const u=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),uw=u.getDay(),uk=Math.floor((u.getDate()-1)/7)+1,offs2=sorted().filter(d=>d.w[uw]&&!lvOn(d,iso(u))&&d.o.some(o=>o.wd==uw&&o.wk==uk));
+const u=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),uw=u.getDay(),uk=Math.floor((u.getDate()-1)/7)+1,offs2=sortedHome().filter(d=>d.w[uw]&&!lvOn(d,iso(u))&&d.o.some(o=>o.wd==uw&&o.wk==uk));
 h+=`<section class=card><h2>الراحة غدا<span class=n>${offs2.length}</span></h2><small>${D[WD.indexOf(uw)]} ${u.toLocaleDateString('ar-EG')}</small><div class=chips>${offs2.map(d=>`<span>${esc(d.name)} (${(d.w[uw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة غدا</i>'}</div></section>`;
 h+=headLeaves();
 return h}
@@ -288,7 +295,7 @@ return (k?`<p><small>نتائج البحث: ${n}</small></p>`:'')+(h||'<section 
 function qs(v){qry=v;$('dl').innerHTML=dlist()}
 function docs(){if(edit)return editor();
 return `<section class=card><input id=sq type=search placeholder="ابحث بالاسم أو رقم البصمة" value="${esc(qry)}" oninput="qs(this.value)"></section><div id=dl>${dlist()}</div>
-<details class=card><summary><b>إضافة أطباء</b></summary><label>الدفعة<select id=nb>${bopts()}</select></label><label>اسم الطبيب ثم رقم البصمة، كل طبيب في سطر<textarea id=nl rows=5 placeholder="أحمد محمد 1024&#10;سارة علي 1031"></textarea></label><button class=p onclick=bulk()>إضافة الأطباء</button></details>${bulkAcct()}`}
+<details class=card><summary><b>إضافة أطباء</b></summary><label>الدفعة<select id=nb>${bopts()}</select></label><label>اسم الطبيب ثم رقم البصمة، كل طبيب في سطر<textarea id=nl rows=5 placeholder="أحمد محمد 1024&#10;سارة علي 1031"></textarea></label><button class=p onclick=bulk()>إضافة الأطباء</button></details>${bulkAcct()}${ordCard()}`}
 
 function bulk(){const b=$('nb').value;let n=0;
 $('nl').value.split('\n').forEach(t=>{const m=t.trim().match(/^(.*?)[\s,،\-–]+(\d+)$/);if(m&&m[1].trim()){S.doctors.push({id:uid(),name:m[1].trim(),fp:m[2],b,w:{},o:[]});n++}});
