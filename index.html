@@ -283,6 +283,12 @@ const [x]=l.splice(i,1);l.splice(j,0,x);l.forEach((d,k)=>d.r=k);save();render()}
 function monthSel(v,fn,back,fwd){const t=new Date(),ks=[],o=[];for(let i=-back;i<=fwd;i++){const d=new Date(t.getFullYear(),t.getMonth()+i,1);ks.push([d.getFullYear()+'-'+p2(d.getMonth()+1),MN[d.getMonth()]+' '+d.getFullYear()])}
 if(v&&!ks.some(k=>k[0]==v)){const[y,m]=v.split('-');ks.push([v,MN[m-1]+' '+y]);ks.sort((a,b)=>a[0]<b[0]?-1:1)}
 return `<select onchange="${fn}">${ks.map(k=>`<option value="${k[0]}" ${k[0]==v?'selected':''}>${k[1]}</option>`).join('')}</select>`}
+function todayCard(d){const t=new Date(),y=t.getFullYear(),m=t.getMonth()+1,i=t.getDate(),wd=t.getDay(),r=gen(d,y,m),sh=[];
+if(r.m.includes(i))sh.push('صباحي (٩ – ٢)');if(r.e.includes(i))sh.push('مسائي (٢ – ٦:٣٠)');
+const s=ds(y,m,i),lv=lvOn(d,s);let st;
+if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(d.w[wd]&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
+return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
+function shl(d,k){const a=WD.filter(w=>(d.w[w]||'').includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
 function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
 for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
 if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
@@ -334,7 +340,7 @@ ${leaveCard(d)}${doctorAcct(d)}<div class=btns><button class=p onclick="edit=nul
 const cur=()=>S.doctors.find(x=>x.id==edit);
 function nurseEnd(d){if(d.g!='f'||!d.nu||!d.bd)return null;const t=new Date(d.bd);t.setFullYear(t.getFullYear()+2);return t}
 function nurse(d,y,m){const e=nurseEnd(d);return !!e&&new Date(d.bd)<=new Date(y,m,0)&&e>new Date(y,m-1,1)}
-function offDays(d,y,m){const r=[],n=new Date(y,m,0).getDate();for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(v&&!skip(d,y,m,i)&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))r.push(i+' ('+v.split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')+')')}return r}
+function offDays(d,y,m){const r=[],n=new Date(y,m,0).getDate();for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(v&&!skip(d,y,m,i)&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))r.push(i+' '+MN[m-1]+' '+y+' ('+v.split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')+')')}return r}
 function mineNotes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);if(nurse(d,y,m))a.push('ساعة رضاعة مفعلة حتى '+nurseEnd(d).toLocaleDateString('ar-EG'));if(d.tr)a.push('ساعة سفر');return a.join('، ')}
 function notes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);if(d.ex)a.push('معفى من البصمة');if(nurse(d,y,m)){const e=nurseEnd(d),last=e.getFullYear()==y&&e.getMonth()==m-1;a.push('ساعة رضاعة'+(last?' (تنتهي '+e.getDate()+'/'+m+')':''))}if(d.tr)a.push('ساعة سفر');return a.join('، ')}
 function nurseBlock(d){if(d.g!='f')return '';const e=nurseEnd(d);
@@ -374,9 +380,9 @@ return `<section class="card np"><label>الشهر${monthSel(mon,'mon=this.value
 function mine(){const d=S.doctors.find(x=>x.id==me);
 let h='';
 if(!d)return '<section class=card><small>لم يتم ربط حسابك ببيانات طبيب</small></section>';if(!mon)mon=new Date().toISOString().slice(0,7);const[y,m]=mon.split('-').map(Number),r=gen(d,y,m),od=offDays(d,y,m),nt=mineNotes(d,y,m);
-return h+alerts(me)+`<section class=card><label>الشهر${monthSel(mon,'mon=this.value;render()',2,2)}</label>
-<div class="sh m"><b>الصباحي</b><span class=n>${r.m.length}</span><div class=chips>${r.m.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>
-<div class="sh e"><b>المسائي</b><span class=n>${r.e.length}</span><div class=chips>${r.e.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div></section>
+return h+todayCard(d)+alerts(me)+`<section class=card><label>الشهر${monthSel(mon,'mon=this.value;render()',2,2)}</label>
+<div class="sh m"><b>${shl(d,'m')}</b><span class=n>${r.m.length}</span><div class=chips>${r.m.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>
+<div class="sh e"><b>${shl(d,'e')}</b><span class=n>${r.e.length}</span><div class=chips>${r.e.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div></section>
 <section class=card><h2>أيام الراحة<span class=n>${od.length}</span></h2><div class=chips>${od.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد راحة في هذا الشهر</i>'}</div></section>${nt?`
 <section class=card><h2>ملاحظات</h2><div class=chips>${nt.split('، ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}`}
 
