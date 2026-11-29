@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6b6f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="جدول الأسنان">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>طب وجراحة الفم والأسنان | جامعة بنها</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -145,7 +151,7 @@ const canAll=()=>role=='admin'||role=='fp'||(role=='doc'&&isFO());
 let P={doc:'',rm:new Date().toISOString().slice(0,7),mon:new Date().toISOString().slice(0,7),date:'',sh:'',t:'',head:''};
 const fd=s=>{const[a,b,c]=s.split('-');return D[WD.indexOf(new Date(s+'T00:00:00').getDay())]+' '+(+c)+' '+MN[b-1]+' '+a};
 function pdays(d,y,m){const r=gen(d,y,m),o={};r.m.forEach(i=>(o[i]=o[i]||[]).push('m'));r.e.forEach(i=>(o[i]=o[i]||[]).push('e'));return o}
-function perms(){const all=canAll(),did=all?P.doc:me,d=S.doctors.find(x=>x.id==did);
+function perms(){ensureMonth(P.rm);ensureMonth(P.mon);const all=canAll(),did=all?P.doc:me,d=S.doctors.find(x=>x.id==did);
 if(!P.mon)P.mon=new Date().toISOString().slice(0,7);
 if(!P.rm)P.rm=P.mon;const[ry,rm]=P.rm.split('-').map(Number),[y,m]=P.mon.split('-').map(Number),o=d?pdays(d,y,m):{},days=Object.keys(o).map(Number).sort((a,b)=>a-b);
 if(P.date&&o[P.date]&&o[P.date].length==1){const k0=o[P.date][0];P.sh=S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==ds(y,m,+P.date)&&x.s==k0)?'':k0}
@@ -155,18 +161,18 @@ const dopt=days.map(i=>`<option value="${i}" ${P.date==i?'selected':''}>${fd(ds(
 const tk=k=>S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==ds(y,m,+P.date)&&x.s==k);const sopt=(o[P.date]||[]).map(k=>`<option value="${k}" ${P.sh==k?'selected':''} ${tk(k)?'disabled':''}>${SL[k]}${tk(k)?' (مسجل له إذن)':''}</option>`).join('');
 const pc=d?S.perms.filter(x=>x.id!=P.eid&&x.d==did&&x.date.startsWith(P.mon)).length:0;
 let h=`<section class="card np"><h2>${P.eid?'تعديل إذن':'إضافة إذن'}</h2>${sel}
-<label>الشهر<input type=month value="${P.mon}" onchange="P.mon=this.value;P.date='';P.sh='';render()"></label>
+<label>الشهر${monthSel(P.mon,"P.mon=this.value;P.date='';P.sh='';render()",all?2:1,1)}</label>
 <label>التاريخ * (من أيام الطبيب فقط)<select class="${P.chk&&!P.date?'bad':''}" onchange="P.date=this.value;P.sh='';render()"><option value="">${d?(days.length?'اختر التاريخ':'لا توجد أيام عمل في هذا الشهر'):'اختر الطبيب أولا'}</option>${dopt}</select></label>
 <label>الشيفت *<select class="${P.chk&&!P.sh?'bad':''}" onchange="P.sh=this.value"><option value="">اختر الشيفت</option>${sopt}</select></label>
 <label>نوع الإذن *<select class="${P.chk&&!P.t?'bad':''}" onchange="P.t=this.value"><option value="">اختر النوع</option>${Object.keys(TL).map(k=>`<option value="${k}" ${P.t==k?'selected':''}>${TL[k]}</option>`).join('')}</select></label>
 <label>اسم رئيس اليوم *<input class="${P.chk&&!P.head.trim()?'bad':''}" value="${esc(P.head)}" oninput="P.head=this.value"></label>
 ${d?(pc>=MAXP?`<p class=warn>وصل الطبيب للحد الأقصى (${MAXP} إذونات) في هذا الشهر</p>`:`<p><small>الإذونات المسجلة هذا الشهر: ${pc} من ${MAXP}</small></p>`):''}<div class=btns><button class=p onclick=addPerm() ${pc>=MAXP?'disabled':''}>${P.eid?'حفظ التعديل':'تسجيل الإذن'}</button>${P.eid?'<button onclick="cancelEdit()">إلغاء</button>':''}</div></section>`;
-const L=S.perms.filter(x=>all?x.date.startsWith(P.rm):x.d==me).map(x=>({x,d:S.doctors.find(z=>z.id==x.d)||{name:'(محذوف)',fp:''}})).sort((a,b)=>a.x.date<b.x.date?-1:a.x.date>b.x.date?1:a.d.name.localeCompare(b.d.name,'ar'));
+const L=S.perms.filter(x=>all?x.date.startsWith(P.rm):x.d==me&&x.date>=prevStart()).map(x=>({x,d:S.doctors.find(z=>z.id==x.d)||{name:'(محذوف)',fp:''}})).sort((a,b)=>a.x.date<b.x.date?-1:a.x.date>b.x.date?1:a.d.name.localeCompare(b.d.name,'ar'));
 let k=0;
 const rows=L.map(({x,d})=>{k++;return all?`<tr><td>${k}</td><td class=nm>${esc(d.name)}</td><td>${esc(d.fp)}</td><td>${fd(x.date)}</td><td>${SL[x.s]}</td><td>${TL[x.t]||'—'}</td><td>${esc(x.h)}</td><td class=np><button onclick="editPerm('${x.id}')">تعديل</button> <button class=d onclick="delPerm('${x.id}')">${armed=='p'+x.id?'تأكيد':'حذف'}</button></td></tr>`:`<tr><td>${k}</td><td>${fd(x.date)}</td><td>${SL[x.s]}</td><td>${TL[x.t]||'—'}</td><td>${esc(x.h)}</td></tr>`}).join('')||`<tr><td colspan=8>لا توجد إذونات</td></tr>`;
-const head=all?`<div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الإذونات – ${MN[rm-1]} ${ry}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>`:`<h2>إذوناتي<span class=n>${L.length}</span></h2>`;
+const head=all?`<div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الإذونات – ${MN[rm-1]} ${ry}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>`:`<h2>إذوناتي<span class=n>${L.length}</span></h2><small>الشهر الحالي والشهر السابق</small>`;
 const th=all?`<th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>التاريخ</th><th>الشيفت</th><th>النوع</th><th>رئيس اليوم</th><th class=np></th>`:`<th>م</th><th>التاريخ</th><th>الشيفت</th><th>النوع</th><th>رئيس اليوم</th>`;
-return h+(all?`<section class="card np"><label>شهر التقرير (اختر شهر قديم لعرض إذوناته)<input type=month value="${P.rm}" onchange="if(this.value){P.rm=this.value;render()}"></label><div class=btns><button class=p onclick="dlPdf('permissions-${ry}-${p2(rm)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>`:'')+`<section class="card rp">${head}<div class=tw><table class=auto><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${all?'<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div>':''}</section>`}
+return h+(all?`<section class="card np"><label>شهر التقرير${monthSel(P.rm,'P.rm=this.value;render()',2,1)}</label><div class=btns><button class=p onclick="dlPdf('permissions-${ry}-${p2(rm)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>`:'')+`<section class="card rp">${head}<div class=tw><table class=auto><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${all?'<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div>':''}</section>`}
 function addPerm(){const all=canAll(),did=all?P.doc:me,[y,m]=P.mon.split('-').map(Number);
 const miss=[];if(!did)miss.push('الطبيب');if(!P.date)miss.push('التاريخ');if(!P.sh)miss.push('الشيفت');if(!P.t)miss.push('نوع الإذن');if(!P.head.trim())miss.push('اسم رئيس اليوم');if(miss.length){P.chk=true;render();toast('مطلوب: '+miss.join('، '));return}
 if(S.perms.filter(x=>x.id!=P.eid&&x.d==did&&x.date.startsWith(P.mon)).length>=MAXP){toast('وصل الطبيب للحد الأقصى: '+MAXP+' إذونات في الشهر');return}const date=ds(y,m,+P.date);if(S.perms.some(x=>x.id!=P.eid&&x.d==did&&x.date==date&&x.s==P.sh)){toast('يوجد إذن مسجل لهذا الشيفت بالفعل');return}
@@ -224,7 +230,7 @@ else if(c=='hol')S.hol=arr.map(({id,...r})=>r);
 else S[c]=arr;
 R[c]=toMap(cols()[c])}
 const first=!GOT[c];GOT[c]=1;if(first||!pend)render()}
-function APP_SET(s){SES=s;GOT={};R={batches:{},doctors:{},hol:{},perms:{}};S={batches:[],doctors:[],hol:[],perms:[],users:[]};
+function APP_SET(s){SES=s;GOT={};R={batches:{},doctors:{},hol:{},perms:{}};S={batches:[],doctors:[],hol:[],perms:[],users:[]};PM={};LM={};
 if(s){role=s.role;me=s.doctorId||null;headIn=true;tab='home';edit=null;P.eid='';P.doc='';pwOpen=false;LERR=''}
 render()}
 function APP_ERR(m){LERR=m;render()}
@@ -261,6 +267,12 @@ if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');retu
 try{toast('جاري الإنشاء...');await BE.mk({u,pw,role:role_,name});toast('تم إنشاء الحساب');render()}catch(e){toast(errMsg(e))}}
 function delStaff(id){if(!ask('u'+id))return;BE.dropUser(id).then(()=>toast('تم الحذف')).catch(e=>toast(errMsg(e)))}
 function getS(){return S}
+let PM={},LM={};
+const prevStart=()=>{const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth()-1,1))};
+function APPLY_P(k,arr,pend){PM[k]=arr;const m=new Map();Object.values(PM).forEach(a=>a.forEach(x=>m.set(x.id,x)));S.perms=[...m.values()];R.perms=toMap(S.perms);const first=!GOT.perms;GOT.perms=1;if(first||!pend)render()}
+function ensureMonth(){}
+function backupCard(){if(role!='admin')return '';return `<section class=card><h2>نسخة احتياطية</h2><small>ينزّل ملف فيه كل الأطباء والدفعات والإجازات والإذونات.</small><button class=p onclick=doBackup()>تحميل نسخة احتياطية</button></section>`}
+async function doBackup(){toast('جاري التجهيز...');try{const d=await BE.backup(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('تم تحميل النسخة')}catch(e){toast(errMsg(e))}}
 const rk=d=>d.r==null?1e9:d.r;
 const sortedHome=()=>{const f=d=>lvOn(d,iso(new Date()));return [...S.doctors].sort((a,b)=>(f(a)?1:0)-(f(b)?1:0)||rk(a)-rk(b)||bi(a)-bi(b)||a.name.localeCompare(b.name,'ar'))};
 let ordOpen=false;
@@ -268,6 +280,9 @@ function ordCard(){if(role!='admin')return '';const l=sortedHome();
 return `<details class=card ${ordOpen?'open':''} ontoggle="ordOpen=this.open"><summary><b>ترتيب الظهور في الجدول العام</b></summary><small>ده ترتيب ظهور الأطباء داخل كل يوم في الرئيسية. ▲▼ لتحريك طبيب مكان واحد، و⤒ لنقله لأول القائمة.</small>${l.map((d,i)=>`<div class=day><span style="flex:1;width:auto">${i+1}. ${esc(d.name)}</span><button onclick="mvD('${d.id}',-1)">▲</button><button onclick="mvD('${d.id}',1)">▼</button><button onclick="mvD('${d.id}',0)">⤒</button></div>`).join('')}</details>`}
 function mvD(id,dir){const l=sortedHome(),i=l.findIndex(d=>d.id==id);if(i<0)return;const j=dir==0?0:i+dir;if(j<0||j>=l.length||j==i)return;
 const [x]=l.splice(i,1);l.splice(j,0,x);l.forEach((d,k)=>d.r=k);save();render()}
+function monthSel(v,fn,back,fwd){const t=new Date(),ks=[],o=[];for(let i=-back;i<=fwd;i++){const d=new Date(t.getFullYear(),t.getMonth()+i,1);ks.push([d.getFullYear()+'-'+p2(d.getMonth()+1),MN[d.getMonth()]+' '+d.getFullYear()])}
+if(v&&!ks.some(k=>k[0]==v)){const[y,m]=v.split('-');ks.push([v,MN[m-1]+' '+y]);ks.sort((a,b)=>a[0]<b[0]?-1:1)}
+return `<select onchange="${fn}">${ks.map(k=>`<option value="${k[0]}" ${k[0]==v?'selected':''}>${k[1]}</option>`).join('')}</select>`}
 function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
 for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
 if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
@@ -337,7 +352,7 @@ function bat(){return S.batches.map((b,i)=>`<section class=card><div class=btns 
 <label>عدد الشيفتات في الأسبوع<input type=number min=0 max=14 value=${b.spw} onchange="ub(${i},'spw',+this.value)"></label>
 <label style="display:flex;gap:8px;align-items:center"><input type=checkbox ${b.off?'checked':''} onchange="ub(${i},'off',this.checked);render()">لها أيام راحة</label>
 ${b.off?`<label>عدد شيفتات الراحة في الشهر<input type=number min=0 value=${b.offN} onchange="ub(${i},'offN',+this.value)"></label>`:''}</section>`).join('')
-+`<div class=btns><button class=p onclick=addB()>إضافة دفعة</button></div>`+acctCard()}
++`<div class=btns><button class=p onclick=addB()>إضافة دفعة</button></div>`+acctCard()+backupCard()}
 function ub(i,k,v){S.batches[i][k]=v;save()}
 function mv(i){if(i>0){[S.batches[i-1],S.batches[i]]=[S.batches[i],S.batches[i-1]];save();render()}}
 function rmB(i){if(S.doctors.some(d=>d.b==S.batches[i].id)){toast('انقل أطباء الدفعة أولا');return}S.batches.splice(i,1);save();render()}
@@ -351,7 +366,7 @@ if(g!=last){last=g;const b=S.batches.find(x=>x.id==d.b);rows+=`<tr class=g><td c
 const r=d.ex?{m:[],e:[]}:gen(d,y,m);k++;
 rows+=`<tr><td>${k}</td><td class=nm>${esc(d.name)}</td><td>${esc(d.fp)}</td><td>${r.m.join('، ')||'—'}</td><td>${r.e.join('، ')||'—'}</td><td>${notes(d,y,m)}</td></tr>`});
 if(!rows)rows='<tr><td colspan=6>لا يوجد أطباء</td></tr>';
-return `<section class="card np"><label>الشهر<input type=month value="${mon}" onchange="mon=this.value;render()"></label><div class=btns><button class=p onclick="dlPdf('shifts-${y}-${p2(m)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>
+return `<section class="card np"><label>الشهر${monthSel(mon,'mon=this.value;render()',2,2)}</label><div class=btns><button class=p onclick="dlPdf('shifts-${y}-${p2(m)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>
 <section class="card rp"><div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الشيفتات الشهري – ${MN[m-1]} ${y}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>
 <div class=tw><table><colgroup><col style="width:6%"><col style="width:23%"><col style="width:11%"><col style="width:22%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>الصباحي (٩ – ٢)</th><th>المسائي (٢ – ٦:٣٠)</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div></section>`}
@@ -359,7 +374,7 @@ return `<section class="card np"><label>الشهر<input type=month value="${mon
 function mine(){const d=S.doctors.find(x=>x.id==me);
 let h='';
 if(!d)return '<section class=card><small>لم يتم ربط حسابك ببيانات طبيب</small></section>';if(!mon)mon=new Date().toISOString().slice(0,7);const[y,m]=mon.split('-').map(Number),r=gen(d,y,m),od=offDays(d,y,m),nt=mineNotes(d,y,m);
-return h+alerts(me)+`<section class=card><label>الشهر<input type=month value="${mon}" onchange="mon=this.value;render()"></label>
+return h+alerts(me)+`<section class=card><label>الشهر${monthSel(mon,'mon=this.value;render()',2,2)}</label>
 <div class="sh m"><b>الصباحي</b><span class=n>${r.m.length}</span><div class=chips>${r.m.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>
 <div class="sh e"><b>المسائي</b><span class=n>${r.e.length}</span><div class=chips>${r.e.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد</i>'}</div></div></section>
 <section class=card><h2>أيام الراحة<span class=n>${od.length}</span></h2><div class=chips>${od.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد راحة في هذا الشهر</i>'}</div></section>${nt?`
@@ -378,16 +393,19 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,deleteDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyClpmNj5juQMpdyfIfEGEY0cwcxDxI8hRY",authDomain:"benha-dental.firebaseapp.com",projectId:"benha-dental",storageBucket:"benha-dental.firebasestorage.app",messagingSenderId:"218316134850",appId:"1:218316134850:web:2b73a84e68e7fd009cde5b"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(cfg),auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=initializeFirestore(app,{})}
 const secAuth=getAuth(initializeApp(cfg,'sec'));
 const ADMIN='admin@benha-dental.app',DOM='@benha-dental.app';
-let unsubs=[],permUnsub=null,fullPerms=false;
-const stop=()=>{unsubs.forEach(f=>f());unsubs=[];permUnsub=null;fullPerms=false};
+let unsubs=[],pSubs={};
+const stop=()=>{unsubs.forEach(f=>f());unsubs=[];pSubs={}};
 const arr=s=>s.docs.map(d=>({...d.data(),id:d.id}));
-function listen(name,q,after){const f=onSnapshot(q||collection(db,name),s=>{window.APPLY(name,arr(s),s.metadata.hasPendingWrites);if(after)after()},e=>console.warn(name,e));unsubs.push(f);return f}
-function listenPerms(all,ses){if(permUnsub)permUnsub();permUnsub=listen('perms',all?collection(db,'perms'):query(collection(db,'perms'),where('d','==',ses.doctorId)))}
+function listen(name,after){unsubs.push(onSnapshot(collection(db,name),s=>{window.APPLY(name,arr(s),s.metadata.hasPendingWrites);if(after)after()},e=>console.warn(name,e)))}
+function listenP(key,q){if(pSubs[key])return;const f=onSnapshot(q,s=>window.APPLY_P(key,arr(s),s.metadata.hasPendingWrites),e=>console.warn('perms',key,e));pSubs[key]=f;unsubs.push(f)}
+const pc=collection(db,'perms');
+const prevStart=()=>{const t=new Date(),d=new Date(t.getFullYear(),t.getMonth()-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'};
 window.BE={ready:true,
 login:async(u,p)=>{u=u.trim().toLowerCase();let email;
 if(u=='admin')email=ADMIN;else{const s=await getDoc(doc(db,'ver',u));const v=s.exists()?s.data().v:0;email=u+(v?'-'+v:'')+DOM}
@@ -399,7 +417,9 @@ const vs=await getDoc(doc(db,'ver',u));const v=vs.exists()?vs.data().v+1:0;
 const c=await createUserWithEmailAndPassword(secAuth,u+(v?'-'+v:'')+DOM,pw);const uid=c.user.uid;await signOut(secAuth);
 await setDoc(doc(db,'users',uid),{role,name,u,doctorId:doctorId||null});await setDoc(doc(db,'ver',u),{v});return uid},
 dropUser:uid=>deleteDoc(doc(db,'users',uid)),
-changePw:p=>updatePassword(auth.currentUser,p)};
+changePw:p=>updatePassword(auth.currentUser,p),
+loadMonth:ym=>listenP('m'+ym,query(pc,where('date','>=',ym+'-01'),where('date','<=',ym+'-31'))),
+backup:async()=>{const o={exportedAt:new Date().toISOString()};for(const c of ['batches','doctors','hol','perms'])o[c]=arr(await getDocs(collection(db,c)));return o}};
 onAuthStateChanged(auth,async u=>{stop();
 if(!u){window.APP_SET(null);return}
 try{let ses;
@@ -407,11 +427,14 @@ if(u.email==ADMIN)ses={role:'admin',name:'مدير النظام'};
 else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists()){await signOut(auth);window.APP_ERR('هذا الحساب غير مفعّل');return}
 const d=s.data();ses={role:d.role,name:d.name,doctorId:d.doctorId}}
 window.APP_SET(ses);
-listen('doctors',null,()=>{if(ses.role=='doc'&&!fullPerms&&window.getS().doctors.some(d=>d.id==ses.doctorId&&d.fo)){fullPerms=true;listenPerms(true,ses)}});
+let upgraded=false;
+listen('doctors',()=>{if(ses.role=='doc'&&!upgraded&&window.getS().doctors.some(d=>d.id==ses.doctorId&&d.fo)){upgraded=true;if(pSubs.own){pSubs.own();delete pSubs.own;window.APPLY_P('own',[],true)}listenP('base',query(pc,where('date','>=',prevStart())))}});
 listen('batches');listen('hol');
 if(ses.role=='admin')listen('users');
-if(ses.role=='admin'||ses.role=='fp')listenPerms(true,ses);else if(ses.role=='doc')listenPerms(false,ses);
+if(ses.role=='admin'||ses.role=='fp')listenP('base',query(pc,where('date','>=',prevStart())));
+else if(ses.role=='doc')listenP('own',query(pc,where('d','==',ses.doctorId)));
 }catch(e){console.warn(e);window.APP_ERR('تعذر تحميل البيانات، تأكد من الاتصال وقواعد الأمان')}});
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
