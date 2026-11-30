@@ -235,7 +235,7 @@ if(s){role=s.role;me=s.doctorId||null;headIn=true;tab='home';edit=null;P.eid='';
 render()}
 function APP_ERR(m){LERR=m;render()}
 function loginView(){return `<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()">${isDark()?'☀ فاتح':'☾ داكن'}</button></div></header>
-<main><section class=card><h2>تسجيل الدخول</h2><label>اسم المستخدم (رقم البصمة للأطباء)<input id=lu value="${esc(LU)}" autocomplete=username autocapitalize=none></label>
+<main><section class=card><h2>تسجيل الدخول</h2><small>الإصدار ${VER}</small><label>اسم المستخدم (رقم البصمة للأطباء)<input id=lu value="${esc(LU)}" autocomplete=username autocapitalize=none></label>
 <label>كلمة المرور<input id=lp type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin2()"></label>${LERR?`<p class=warn>${LERR}</p>`:''}<button class=p onclick=doLogin2()>دخول</button></section></main>`}
 async function doLogin2(){const u=$('lu').value,p=$('lp').value;LU=u;
 if(!u.trim()||!p){LERR='اكتب اسم المستخدم وكلمة المرور';render();return}
@@ -289,6 +289,7 @@ const s=ds(y,m,i),lv=lvOn(d,s);let st;
 if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(d.w[wd]&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
 return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
 function shl(d,k){const a=WD.filter(w=>(d.w[w]||'').includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
+const VER='v3 · 30/11';
 function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
 for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
 if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
@@ -392,7 +393,7 @@ const T={admin:[['home','الرئيسية'],['docs','الأطباء'],['bat','ا
 if(!T.some(t=>t[0]==tab))tab='home';
 const V=!GOT.doctors?'<section class=card><small>جاري تحميل البيانات...</small></section>':{home,docs,bat,hol,perms,rep,mine}[tab]();
 $('app').innerHTML=`<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()" aria-label="تغيير الوضع">${isDark()?'☀ فاتح':'☾ داكن'}</button></div>
-<div class=top><p style="margin:0">${esc(SES.name||'')} – ${RL[role]||''}</p><div class=btns style="margin:0"><button class=th onclick="pwOpen=!pwOpen;render()">كلمة المرور</button><button class=th onclick="logout()">خروج</button></div></div></header>
+<div class=top><p style="margin:0">${esc(SES.name||'')} – ${RL[role]||''} · ${VER}</p><div class=btns style="margin:0"><button class=th onclick="pwOpen=!pwOpen;render()">كلمة المرور</button><button class=th onclick="logout()">خروج</button></div></div></header>
 <main>${pwOpen?pwCard():''}${V}</main><nav class=np>${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';edit=null;render()">${t[1]}</button>`).join('')}</nav>`}
 render();
 </script>
