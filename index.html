@@ -419,8 +419,9 @@ await signInWithEmailAndPassword(auth,email,p)},
 logout:()=>signOut(auth),
 write:async ops=>{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>{const r=doc(db,o.c,o.id);if(o.op=='set')b.set(r,o.data);else b.delete(r)});await b.commit()}},
 mk:async({u,pw,role,name,doctorId})=>{u=u.trim().toLowerCase();
-const vs=await getDoc(doc(db,'ver',u));const v=vs.exists()?vs.data().v+1:0;
-const c=await createUserWithEmailAndPassword(secAuth,u+(v?'-'+v:'')+DOM,pw);const uid=c.user.uid;await signOut(secAuth);
+const vs=await getDoc(doc(db,'ver',u));let v=vs.exists()?vs.data().v+1:0,c;
+for(let k=0;k<8;k++){try{c=await createUserWithEmailAndPassword(secAuth,u+(v?'-'+v:'')+DOM,pw);break}catch(e){if(e&&e.code=='auth/email-already-in-use'&&k<7){v++;continue}throw e}}
+const uid=c.user.uid;await signOut(secAuth);
 await setDoc(doc(db,'users',uid),{role,name,u,doctorId:doctorId||null});await setDoc(doc(db,'ver',u),{v});return uid},
 dropUser:uid=>deleteDoc(doc(db,'users',uid)),
 changePw:p=>updatePassword(auth.currentUser,p),
