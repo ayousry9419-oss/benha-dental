@@ -258,7 +258,7 @@ if(/email-already-in-use/.test(c))return 'اسم المستخدم مستخدم �
 if(/weak-password/.test(c))return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
 if(/permission-denied/.test(c))return 'لا توجد صلاحية لهذا الإجراء';
 if(/requires-recent-login/.test(c))return 'سجّل الخروج وادخل من جديد ثم أعد المحاولة';
-if(/network/.test(c))return 'لا يوجد اتصال بالإنترنت';
+if(/network|unavailable/.test(c))return 'لا يوجد اتصال بالإنترنت';
 return 'حدث خطأ، حاول مرة أخرى'}
 function save(){if(!SES||!window.BE||role=='head')return;const c=cols(),ops=[];
 for(const k in c){if(!GOT[k])continue;const cur=toMap(c[k]);
@@ -274,8 +274,8 @@ else if(c=='settings')S.set=Object.assign({show:true,openAt:''},arr[0]?(({id,...
 else S[c]=arr;
 R[c]=toMap(cols()[c])}
 if(c=='settings'){const rc=(S.set&&S.set.ram)||{};ramCache=rc;try{localStorage.setItem('ram_cfg',JSON.stringify(rc))}catch(e){}}
-const first=!GOT[c];GOT[c]=1;if(c=='objs')purgeObjs();if(c=='doctors'||c=='settings')resetFY();if(c=='settings')pushAuto();if(first||!pend)render()}
-function APP_SET(s){SES=s;PUSHED=false;GOT={};R={batches:{},doctors:{},hol:{},perms:{},abs:{},objs:{},reqs:{},settings:{}};S={batches:[],doctors:[],hol:[],perms:[],abs:[],objs:[],reqs:[],seen:{},set:{show:true,openAt:''},users:[]};PM={};LM={};
+const first=!GOT[c];GOT[c]=1;if(c=='doctors'||c=='settings')resetFY();if(c=='settings')pushAuto();if(first||!pend)render()}
+function APP_SET(s){SES=s;PUSHED=false;RS=null;AR=null;GOT={};R={batches:{},doctors:{},hol:{},perms:{},abs:{},objs:{},reqs:{},settings:{}};S={batches:[],doctors:[],hol:[],perms:[],abs:[],objs:[],reqs:[],seen:{},set:{show:true,openAt:''},users:[]};PM={};LM={};
 if(s){role=s.role;me=s.doctorId||null;headIn=true;tab='home';moreOpen=false;edit=null;P.eid='';P.doc='';pwOpen=false;LERR=''}
 render()}
 function APP_ERR(m){LERR=m;render()}
@@ -316,8 +316,44 @@ let PM={},LM={};
 const prevStart=()=>{const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth()-1,1))};
 function APPLY_P(k,arr,pend){PM[k]=arr;const m=new Map();Object.values(PM).forEach(a=>a.forEach(x=>m.set(x.id,x)));S.perms=[...m.values()];R.perms=toMap(S.perms);const first=!GOT.perms;GOT.perms=1;if(first||!pend)render()}
 function ensureMonth(){}
-function backupCard(){if(role!='admin')return '';return `<section class=card><h2>نسخة احتياطية</h2><small>ينزّل ملف فيه كل الأطباء والدفعات والإجازات والإذونات.</small><button class=p onclick=doBackup()>تحميل نسخة احتياطية</button></section>`}
+function backupCard(){if(role!='admin')return '';return `<section class=card><h2>نسخة احتياطية</h2><small>ينزّل ملف فيه كل الأطباء والدفعات والإجازات والإذونات والغياب والاعتراضات والطلبات، بما فيها السنوات السابقة.</small><button class=p onclick=doBackup()>تحميل نسخة احتياطية</button>${restHtml()}</section>`}
 async function doBackup(){toast('جاري التجهيز...');try{const d=await BE.backup(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('تم تحميل النسخة')}catch(e){toast(errMsg(e))}}
+let RS=null,RB=false;
+const RCOL={batches:'الدفعات',doctors:'الأطباء',hol:'الإجازات الرسمية',perms:'الإذونات',abs:'الغياب',objs:'الاعتراضات',reqs:'الطلبات',settings:'الإعدادات'};
+// ترتيب المفاتيح ممكن يختلف بين الملف وقاعدة البيانات، فبنقارن المحتوى بس
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v=='object'?Object.keys(v).sort().reduce((o,k)=>(o[k]=canon(v[k]),o),{}):v;
+const same=(a,b)=>JSON.stringify(canon(a))==JSON.stringify(canon(b));
+function restDiff(file,now,users){const miss=[],diff=[];
+if(!file||typeof file!='object'||!Array.isArray(file.doctors)||!Array.isArray(file.batches))throw new Error('bad');
+for(const c in RCOL){if(file[c]==null)continue;if(!Array.isArray(file[c]))throw new Error('bad');
+const have=new Map((now[c]||[]).map(x=>[String(x.id),x]));
+file[c].forEach(x=>{if(!x||typeof x!='object'||!/^[\w-]+$/.test(x.id))throw new Error('bad');
+const h=have.get(String(x.id)),d={...x};
+if(c=='doctors'){if(h)d.acct=h.acct;else if(!users.some(u=>u.id==d.acct))delete d.acct;if(d.acct===undefined)delete d.acct}
+if(!h)miss.push({op:'set',c,id:x.id,data:d});else if(!same(h,d))diff.push({op:'set',c,id:x.id,data:d})})}
+return {miss,diff}}
+function restCnt(l){const n={};l.forEach(o=>n[o.c]=(n[o.c]||0)+1);return Object.keys(n).map(c=>RCOL[c]+': '+n[c]).join(' · ')||'لا يوجد'}
+function restHtml(){let h=`<label>استرجاع من نسخة احتياطية<input type=file accept=".json,application/json" onchange="restPick(this)"></label><small>هيظهرلك الفرق الأول، ومفيش حاجة بتتغير غير لما تأكد.</small>`;
+if(RS)h+=`<div class=objbox><p><b>نسخة ${esc(RS.at)}</b></p><p><small>ناقص من الموقع – ${restCnt(RS.miss)}</small></p><p><small>موجود بس اتغير بعد النسخة – ${restCnt(RS.diff)}</small></p><div class=btns style="flex-wrap:wrap"><button class=p ${RS.miss.length&&!RB?'':'disabled'} onclick="restGo(0)">${armed=='rs0'?'اضغط للتأكيد':'استرجاع الناقص بس'}</button><button class=d ${RS.diff.length&&!RB?'':'disabled'} onclick="restGo(1)">${armed=='rs1'?'اضغط للتأكيد: هيرجّع القديم مكان الجديد':'استرجاع الناقص والمتغير'}</button><button onclick="RS=null;render()">إلغاء</button></div></div>`;
+return h}
+async function restPick(el){const f=el.files&&el.files[0];if(!f)return;RS=null;toast('جاري قراءة الملف...');
+let file;try{file=JSON.parse(await f.text())}catch(e){toast('الملف مش نسخة احتياطية صحيحة');return}
+let now;try{now=await BE.backup()}catch(e){toast(errMsg(e));return}
+try{RS=restDiff(file,now,S.users||[]);const t=new Date(file.exportedAt);RS.at=isNaN(t)?f.name:t.toLocaleString('ar-EG')}catch(e){toast('الملف مش نسخة احتياطية صحيحة');return}
+render()}
+async function restGo(all){if(!RS||RB||!ask('rs'+all))return;const ops=all?RS.miss.concat(RS.diff):RS.miss;RB=true;render();
+try{toast('جاري الاسترجاع...');await BE.write(ops);RS=null;toast('تم استرجاع '+ops.length+' سجل')}catch(e){toast(errMsg(e))}
+RB=false;render()}
+let AR=null;
+function archCard(){if(role!='admin')return '';const y=+fyStart().slice(0,4),ys=[1,2,3,4,5].map(i=>y-i);
+let h=`<section class=card><h2>أرشيف السنوات السابقة</h2><small>غياب وطلبات السنين المالية اللي فاتت محفوظة هنا ومش بتتخصم من رصيد السنة الحالية.</small><label>السنة المالية<select onchange="archLoad(+this.value)"><option value="">اختر السنة</option>${ys.map(v=>`<option value=${v} ${AR&&AR.y==v?'selected':''}>${v}/${v+1}</option>`).join('')}</select></label>`;
+if(AR&&AR.load)h+='<small>جاري التحميل...</small>';
+else if(AR){const by={};AR.abs.forEach(a=>(by[a.d]=by[a.d]||{a:[],r:[]}).a.push(a));AR.reqs.forEach(r=>(by[r.d]=by[r.d]||{a:[],r:[]}).r.push(r));
+const nm=id=>(S.doctors.find(d=>d.id==id)||{}).name||'(محذوف)';
+h+=Object.keys(by).sort((a,b)=>nm(a).localeCompare(nm(b),'ar')).map(id=>`<details class=objbox><summary><b>${esc(nm(id))}</b> <small>· غياب ${by[id].a.length} · طلبات ${by[id].r.length}</small></summary>${by[id].a.length?`<div class=chips>${by[id].a.sort((x,z)=>x.date<z.date?-1:1).map(a=>`<span>${fd(a.date)}</span>`).join('')}</div>`:''}${by[id].r.map(r=>`<p><b>${RTY[r.type]}</b> <small>${reqSt(r)}</small><br>${reqDesc(r)}</p>`).join('')}</details>`).join('')||'<small>لا توجد بيانات محفوظة لهذه السنة</small>'}
+return h+'</section>'}
+async function archLoad(y){if(!y){AR=null;render();return}const t=AR={y,load:true};render();
+try{const r=await BE.loadFY(y+'-07-01',(y+1)+'-07-01');if(AR!==t)return;AR={y,...r}}catch(e){if(AR!==t)return;AR=null;toast(errMsg(e))}render()}
 const rk=d=>d.r==null?1e9:d.r;
 const sortedHome=()=>{const f=d=>lvOn(d,iso(new Date()));return [...S.doctors].sort((a,b)=>(f(a)?1:0)-(f(b)?1:0)||rk(a)-rk(b)||bi(a)-bi(b)||a.name.localeCompare(b.name,'ar'))};
 let ordOpen=false;
@@ -334,7 +370,7 @@ const s=ds(y,m,i),lv=lvOn(d,s);let st;
 if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(reqOn(d,s))st=reqOn(d,s);else if(wkOn(d,s,wd)&&isOff(d,s,wd,Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
 return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
 function shl(d,k){const a=WD.filter(w=>(wkNow(d,w)).includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
-const VER='v4.4';
+const VER='v4.5';
 let AT='',AP=null,AQ='';
 const ABSNOTE={new:'جديد',dup:'مسجل قبل كده',nodoc:'لا يوجد طبيب بهذا الرقم',bad:'سطر غير مفهوم',old:'قبل السنة المالية'};
 const dg=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -375,17 +411,20 @@ return `<section class="card np"><h2>استيراد الغياب</h2><small>ال
 <div class=np><input placeholder="بحث بالاسم أو رقم البصمة" value="${esc(AQ)}" oninput="AQ=this.value;$('ab').innerHTML=absRows()"></div>
 <div class=tw><table class=auto><thead><tr><th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>الرصيد السنوي</th><th>الرصيد الحالي</th><th>اعتبارا من</th><th>الغياب</th><th>المتبقي</th></tr></thead><tbody id=ab>${absRows()}</tbody></table></div><div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div></section>${absHist()}`}
 const ymOf=ts=>{const t=new Date(ts||0);return t.getFullYear()+'-'+(t.getMonth()<9?'0':'')+(t.getMonth()+1)};
-const objsNow=()=>(S.objs||[]).filter(o=>ymOf(o.at)==curYM());
+// المفتوح بيفضل ظاهر لحد ما يترد عليه، واللي اترد عليه في شهر سابق بيروح الأرشيف (مفيش مسح)
+const objsNow=()=>(S.objs||[]).filter(o=>o.status!='replied'||ymOf(o.at)==curYM());
+const objsOld=()=>(S.objs||[]).filter(o=>o.status=='replied'&&ymOf(o.at)!=curYM());
 let OB=null;
 function seenGet(k){if(window.BE)return (S.seen&&S.seen[k])||0;try{return localStorage.getItem('seen_'+me+'_'+k)||0}catch(e){return 0}}
 function seenSet(o,rr){if(window.BE){S.seen=Object.assign({},S.seen,o);BE.setSeen(me,o).catch(()=>{})}else{try{for(const k in o)localStorage.setItem('seen_'+me+'_'+k,String(o[k]))}catch(e){}}if(rr!==false)render()}
 function APPLY_SEEN(o){S.seen=o||{};render()}
-function objOf(id){return objsNow().find(o=>o.id==id)}
+// لو نفس اليوم اتسجل غياب تاني بعد الرد، الرد القديم مايمنعش اعتراض جديد
+function objOf(id){const o=(S.objs||[]).find(o=>o.id==id),a=o&&o.status=='replied'&&(S.abs||[]).find(x=>x.id==id);return a&&(a.at||0)>(o.rat||0)?undefined:o}
 function openObj(){return objsNow().filter(o=>o.status!='replied').length}
 function objBadge(){const n=openObj();return n?' ('+n+')':''}
 function dInfo(){const d=S.doctors.find(x=>x.id==me);if(!d||S.set.show===false)return null;
 const sa=+seenGet('abs')||0,sr=+seenGet('rep')||0,b=balOf(d),sig=fyStart()+'_'+b.r;
-return {d,b,abs:(S.abs||[]).filter(a=>a.d==me&&(a.at||0)>sa),zero:b.r<=0&&String(seenGet('zero'))!=sig?{r:b.r,sig}:null,reps:objsNow().filter(o=>o.d==me&&o.status=='replied'&&(o.rat||0)>sr)}}
+return {d,b,abs:(S.abs||[]).filter(a=>a.d==me&&(a.at||0)>sa),zero:b.r<=0&&String(seenGet('zero'))!=sig?{r:b.r,sig}:null,reps:(S.objs||[]).filter(o=>o.d==me&&o.status=='replied'&&(o.rat||0)>sr)}}
 function seenVal(k){if(k=='zero'){const i=dInfo();return i&&i.zero?i.zero.sig:''}return Date.now()}
 function seenOk(k){seenSet({[k]:seenVal(k)})}
 function seenGo(k){seenSet({[k]:seenVal(k)},false);tab=k=='req'?'myreq':'myabs';render()}
@@ -407,16 +446,15 @@ function objPanel(d){if(!OB)return '';const a=(S.abs||[]).find(x=>x.id==OB);if(!
 if(o)return `<div class=objbox><b>اعتراضك على غياب ${fd(a.date)}</b><p>${esc(o.text)}</p><p>${o.status=='replied'?`<b>الرد:</b> ${esc(o.reply)}`:'<small>⏳ قيد المراجعة</small>'}</p></div>`;
 return `<div class=objbox><b>اعتراض على غياب ${fd(a.date)}</b><textarea id=otx rows=3 placeholder="اكتب سبب الاعتراض"></textarea><div class=btns><button class=p onclick="objSend('${OB}')">إرسال الاعتراض</button><button onclick="OB=null;render()">إلغاء</button></div></div>`}
 function objSend(id){const t=$('otx').value.trim();if(!t){toast('اكتب سبب الاعتراض');return}const a=(S.abs||[]).find(x=>x.id==id);if(!a||objOf(id))return;
-S.objs.push({id,d:me,date:a.date,text:t,at:Date.now(),status:'open',reply:'',rat:0});save();OB=null;toast('تم إرسال الاعتراض');render()}
-function myObjs(d){const l=objsNow().filter(o=>o.d==d.id).sort((a,b)=>b.at-a.at);if(!l.length)return '';
+S.objs=S.objs.filter(o=>o.id!=id);S.objs.push({id,d:me,date:a.date,text:t,at:Date.now(),status:'open',reply:'',rat:0});save();OB=null;toast('تم إرسال الاعتراض');render()}
+function myObjs(d){const l=(S.objs||[]).filter(o=>o.d==d.id).sort((a,b)=>b.at-a.at);if(!l.length)return '';
 return `<section class=card><h2>اعتراضاتي<span class=n>${l.length}</span></h2>${l.map(o=>`<div class=objbox><b>غياب ${fd(o.date)}</b><p>${esc(o.text)}</p><p>${o.status=='replied'?`<b>الرد:</b> ${esc(o.reply)}`:'<small>⏳ قيد المراجعة</small>'}</p></div>`).join('')}</section>`}
-function objAdmin(){const cm=curYM(),l=[...objsNow()].sort((a,b)=>((a.status=='replied')-(b.status=='replied'))||b.at-a.at);
-if(!l.length)return `<section class="card np"><h2>الاعتراضات – ${MN[+cm.slice(5)-1]}</h2><small>لا توجد اعتراضات هذا الشهر</small></section>`;
-return `<section class="card np"><h2>الاعتراضات – ${MN[+cm.slice(5)-1]}<span class=n>${openObj()}</span></h2>${l.slice(0,50).map(o=>{const d=S.doctors.find(x=>x.id==o.d);return `<div class=objbox><b>${esc(d?d.name:'(محذوف)')}</b> <small>· بصمة ${esc(d?d.fp:'—')} · غياب ${fd(o.date)}</small><p>${esc(o.text)}</p>${o.status=='replied'?`<p><b>الرد:</b> ${esc(o.reply)}</p>`:`<textarea id="rp_${o.id}" rows=2 placeholder="اكتب الرد"></textarea><div class=btns><button class=p onclick="objReply('${o.id}')">رد</button><button onclick="objAccept('${o.id}')">قبول وحذف الغياب</button></div>`}</div>`}).join('')}</section>`}
+function objAdmin(){const old=objsOld().sort((a,b)=>b.at-a.at),arch=old.length?`<details class="card np"><summary><b>أرشيف الاعتراضات</b><span class=n>${old.length}</span></summary>${old.map(o=>{const d=S.doctors.find(x=>x.id==o.d);return `<div class=objbox><b>${esc(d?d.name:'(محذوف)')}</b> <small>· غياب ${fd(o.date)}</small><p>${esc(o.text)}</p><p><b>الرد:</b> ${esc(o.reply)}</p></div>`}).join('')}</details>`:'';const cm=curYM(),l=[...objsNow()].sort((a,b)=>((a.status=='replied')-(b.status=='replied'))||b.at-a.at);
+if(!l.length)return `<section class="card np"><h2>الاعتراضات – ${MN[+cm.slice(5)-1]}</h2><small>لا توجد اعتراضات هذا الشهر</small></section>`+arch;
+return `<section class="card np"><h2>الاعتراضات – ${MN[+cm.slice(5)-1]}<span class=n>${openObj()}</span></h2>${l.map(o=>{const d=S.doctors.find(x=>x.id==o.d);return `<div class=objbox><b>${esc(d?d.name:'(محذوف)')}</b> <small>· بصمة ${esc(d?d.fp:'—')} · غياب ${fd(o.date)}</small><p>${esc(o.text)}</p>${o.status=='replied'?`<p><b>الرد:</b> ${esc(o.reply)}</p>`:`<textarea id="rp_${o.id}" rows=2 placeholder="اكتب الرد"></textarea><div class=btns><button class=p onclick="objReply('${o.id}')">رد</button><button onclick="objAccept('${o.id}')">قبول وحذف الغياب</button></div>`}</div>`}).join('')}</section>`+arch}
 function objReply(id){const t=$('rp_'+id).value.trim(),o=objOf(id);if(!t){toast('اكتب الرد');return}if(!o)return;o.status='replied';o.reply=t;o.rat=Date.now();save();toast('تم الرد');render()}
 function objAccept(id){const o=objOf(id);if(!o)return;o.status='replied';o.reply='تم قبول اعتراضك وحذف يوم الغياب';o.rat=Date.now();S.abs=S.abs.filter(a=>a.id!=id);save();toast('تم قبول الاعتراض');render()}
 const opAt=d=>d.remAt||S.set.openAt||'';
-function purgeObjs(){if(!SES||!(role=='admin'||role=='fp'||isFO()))return;const keep=(S.objs||[]).filter(o=>ymOf(o.at)==curYM());if(keep.length!=S.objs.length){S.objs=keep;save()}}
 function resetFY(){if(role!='admin'||!GOT.doctors||!GOT.settings)return;const fs=fyStart();let ch=false;
 S.doctors.forEach(d=>{if((d.rem0!=null||d.remAt)&&opAt(d)<fs){d.rem0=null;d.remAt=null;ch=true}});
 if(S.set.openAt&&S.set.openAt<fs){S.set.openAt='';ch=true}
@@ -610,7 +648,7 @@ function bat(){return S.batches.map((b,i)=>`<section class=card><div class=btns 
 <label>عدد الشيفتات في الأسبوع<input type=number min=0 max=14 value=${b.spw} onchange="ub(${i},'spw',+this.value)"></label>
 <label style="display:flex;gap:8px;align-items:center"><input type=checkbox ${b.off?'checked':''} onchange="ub(${i},'off',this.checked);render()">لها أيام راحة</label>
 ${b.off?`<label>عدد شيفتات الراحة في الشهر<input type=number min=0 value=${b.offN} onchange="ub(${i},'offN',+this.value)"></label>`:''}</section>`).join('')
-+`<div class=btns><button class=p onclick=addB()>إضافة دفعة</button></div>`+acctCard()+backupCard()}
++`<div class=btns><button class=p onclick=addB()>إضافة دفعة</button></div>`+acctCard()+backupCard()+archCard()}
 function ub(i,k,v){S.batches[i][k]=v;save()}
 function mv(i){if(i>0){[S.batches[i-1],S.batches[i]]=[S.batches[i],S.batches[i-1]];save();render()}}
 function rmB(i){if(S.doctors.some(d=>d.b==S.batches[i].id)){toast('انقل أطباء الدفعة أولا');return}S.batches.splice(i,1);save();render()}
@@ -655,7 +693,7 @@ render();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getMessaging,getToken,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,deleteDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,getDocsFromServer,setDoc,deleteDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyClpmNj5juQMpdyfIfEGEY0cwcxDxI8hRY",authDomain:"benha-dental.firebaseapp.com",projectId:"benha-dental",storageBucket:"benha-dental.firebasestorage.app",messagingSenderId:"218316134850",appId:"1:218316134850:web:2b73a84e68e7fd009cde5b"};
 const app=initializeApp(cfg),auth=getAuth(app);
 let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true})}catch(e){db=getFirestore(app)}
@@ -690,9 +728,9 @@ await setDoc(doc(db,'users',uid),{role,name,u,doctorId:doctorId||null});await se
 dropUser:uid=>deleteDoc(doc(db,'users',uid)),
 changePw:p=>updatePassword(auth.currentUser,p),
 setSeen:(id,o)=>setDoc(doc(db,'seen',id),o,{merge:true}),
-purgeOld:async d=>{for(const q of [query(ac,where('date','<',d)),query(collection(db,'reqs'),where('to','<',d))]){const s=await getDocs(q);for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(x=>b.delete(x.ref));await b.commit()}}},
+loadFY:async(a,b)=>{const[x,y]=await Promise.all([getDocsFromServer(query(ac,where('date','>=',a),where('date','<',b))),getDocsFromServer(query(collection(db,'reqs'),where('to','>=',a),where('to','<',b)))]);return {abs:arr(x),reqs:arr(y)}},
 loadMonth:ym=>listenP('m'+ym,query(pc,where('date','>=',ym+'-01'),where('date','<=',ym+'-31'))),
-backup:async()=>{const o={exportedAt:new Date().toISOString()};for(const c of ['batches','doctors','hol','perms','abs','objs','reqs','settings'])o[c]=arr(await getDocs(collection(db,c)));return o}};
+backup:async()=>{const o={exportedAt:new Date().toISOString()};for(const c of ['batches','doctors','hol','perms','abs','objs','reqs','settings'])o[c]=arr(await getDocsFromServer(collection(db,c)));return o}};
 onAuthStateChanged(auth,async u=>{stop();
 if(!u){window.APP_SET(null);return}
 try{let ses;
@@ -701,7 +739,6 @@ else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists()){await signOut(a
 const d=s.data();ses={role:d.role,name:d.name,doctorId:d.doctorId}}
 if(ses.role=='doc'&&!ses.doctorId){await signOut(auth);window.APP_ERR('هذا الحساب غير مربوط ببيانات طبيب، راجع الأدمن');return}
 window.APP_SET(ses);
-if(ses.role=='admin')window.BE.purgeOld(yS()).catch(()=>{});
 let upgraded=false;
 listen('doctors',()=>{if(ses.role=='doc'&&!upgraded&&window.getS().doctors.some(d=>d.id==ses.doctorId&&d.fo)){upgraded=true;if(pSubs.own){pSubs.own();delete pSubs.own;window.APPLY_P('own',[],true)}listenP('base',query(pc,where('date','>=',prevStart())));listenAbs(true,ses);listenObjs(true,ses);listenReqs(true,ses)}});
 listen('batches');listen('hol');listen('settings');
