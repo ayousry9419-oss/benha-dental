@@ -80,6 +80,7 @@ async function run(db, messaging, nowMs) {
   const doctors = (await db.collection('doctors').get()).docs.map(d => ({ ...d.data(), id: d.id }));
   const sd = await db.collection('settings').doc('main').get();
   const settings = sd.data() || {};
+  const rc = settings.ram || {}, icon = (rc.en && rc.from && rc.to && c.date >= rc.from && c.date <= rc.to) ? 'icon-ram-192.png' : 'icon-192.png';
   let fyAbs = [];
   for (const id of [...new Set(abs.map(a => a.d))]) {
     const s = await db.collection('abs').where('d', '==', id).get();
@@ -94,7 +95,7 @@ async function run(db, messaging, nowMs) {
       const list = targets(m.to, tokens).map(t => t.token);
       for (let i = 0; i < list.length; i += 500) {
         const chunk = list.slice(i, i + 500);
-        const r = await messaging.sendEachForMulticast({ tokens: chunk, data: { title: m.title, body: m.body, url: './' }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+        const r = await messaging.sendEachForMulticast({ tokens: chunk, data: { title: m.title, body: m.body, url: './', icon }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
         count += r.successCount;
         for (let k = 0; k < r.responses.length; k++) {
           const e = r.responses[k].error;
