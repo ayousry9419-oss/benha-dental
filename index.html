@@ -118,6 +118,20 @@ nav{z-index:13}
 .hl{background:var(--pri);color:var(--on);border-radius:8px;font-size:12px;padding:2px 8px;white-space:nowrap}
 .spk{display:inline-flex;align-items:center;gap:6px;margin:4px 0 4px 14px;color:var(--ink);font-size:15px}
 .spk input{width:auto;margin:0}
+:root[data-ram="1"]{--bg:#f7f2e6;--card:#fffdf6;--ink:#1d2340;--mut:#6a6f8c;--pri:#3b3f9c;--on:#fff;--soft:#e8e6fa;--line:#e3dccb;--eve:#9a6b00;--evs:#fbefc9}
+@media (prefers-color-scheme:dark){:root[data-ram="1"]:not([data-theme="light"]){--bg:#0e1230;--card:#171c44;--ink:#f2efe0;--mut:#a7acd3;--pri:#e6c35c;--on:#1b1b2f;--soft:#242a5c;--line:#2b3270;--eve:#e6c35c;--evs:#2d2a55}}
+:root[data-ram="1"][data-theme="dark"]{--bg:#0e1230;--card:#171c44;--ink:#f2efe0;--mut:#a7acd3;--pri:#e6c35c;--on:#1b1b2f;--soft:#242a5c;--line:#2b3270;--eve:#e6c35c;--evs:#2d2a55}
+:root[data-ram="1"] body{background-image:radial-gradient(1.6px 1.6px at 12% 18%,rgba(230,195,92,.38),transparent),radial-gradient(1.6px 1.6px at 78% 34%,rgba(230,195,92,.32),transparent),radial-gradient(1.2px 1.2px at 44% 62%,rgba(230,195,92,.32),transparent),radial-gradient(1.6px 1.6px at 90% 82%,rgba(230,195,92,.3),transparent),radial-gradient(1.2px 1.2px at 22% 90%,rgba(230,195,92,.3),transparent);background-attachment:fixed}
+:root[data-ram="1"] header{background:linear-gradient(135deg,#1b1f5c,#3a2a7a);color:#f6e7b0;padding-bottom:18px}
+:root[data-ram="1"] body::before{background:#1b1f5c}
+:root[data-ram="1"] header .th{color:#f6e7b0;border-color:#e6c35c}
+:root[data-ram="1"] header::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:16px;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='16' viewBox='0 0 48 16'><path d='M0 1h48' stroke='%23e6c35c' stroke-width='1.2'/><path d='M1 1h14L8 14z' fill='%23e6c35c'/><path d='M17 1h14l-7 13z' fill='%2314b8a6'/><path d='M33 1h14l-7 13z' fill='%23f472b6'/></svg>") repeat-x}
+:root[data-ram="1"] main{padding-top:24px}
+:root[data-ram="1"] .card{border-color:rgba(230,195,92,.5)}
+:root[data-ram="1"] .card.today{border-color:#e6c35c}
+.ramb{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:-6px 0 6px;color:#e6c35c;pointer-events:none}
+.ramb svg{flex:none}
+.ramt{display:flex;align-items:center;gap:8px;font-size:20px;margin-top:6px;font-weight:700;letter-spacing:.5px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -259,12 +273,13 @@ else if(c=='hol')S.hol=arr.map(({id,...r})=>r);
 else if(c=='settings')S.set=Object.assign({show:true,openAt:''},arr[0]?(({id,...r})=>r)(arr[0]):{});
 else S[c]=arr;
 R[c]=toMap(cols()[c])}
+if(c=='settings'){const rc=(S.set&&S.set.ram)||{};ramCache=rc;try{localStorage.setItem('ram_cfg',JSON.stringify(rc))}catch(e){}}
 const first=!GOT[c];GOT[c]=1;if(c=='objs')purgeObjs();if(c=='doctors'||c=='settings')resetFY();if(c=='settings')pushAuto();if(first||!pend)render()}
 function APP_SET(s){SES=s;PUSHED=false;GOT={};R={batches:{},doctors:{},hol:{},perms:{},abs:{},objs:{},reqs:{},settings:{}};S={batches:[],doctors:[],hol:[],perms:[],abs:[],objs:[],reqs:[],seen:{},set:{show:true,openAt:''},users:[]};PM={};LM={};
 if(s){role=s.role;me=s.doctorId||null;headIn=true;tab='home';moreOpen=false;edit=null;P.eid='';P.doc='';pwOpen=false;LERR=''}
 render()}
 function APP_ERR(m){LERR=m;render()}
-function loginView(){return `<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()">${isDark()?'☀ فاتح':'☾ داكن'}</button></div></header>
+function loginView(){return `<header class=np>${ramBanner()}<div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()">${isDark()?'☀ فاتح':'☾ داكن'}</button></div></header>
 <main><section class=card><h2>تسجيل الدخول</h2><small>الإصدار ${VER}</small><label>اسم المستخدم (رقم البصمة للأطباء)<input id=lu value="${esc(LU)}" autocomplete=username autocapitalize=none></label>
 <label>كلمة المرور<input id=lp type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin2()"></label>${LERR?`<p class=warn>${LERR}</p>`:''}<button class=p onclick=doLogin2()>دخول</button></section></main>`}
 async function doLogin2(){const u=$('lu').value,p=$('lp').value;LU=u;
@@ -316,10 +331,10 @@ return `<select onchange="${fn}">${ks.map(k=>`<option value="${k[0]}" ${k[0]==v?
 function todayCard(d){const t=new Date(),y=t.getFullYear(),m=t.getMonth()+1,i=t.getDate(),wd=t.getDay(),r=gen(d,y,m),sh=[];
 if(r.m.includes(i))sh.push('صباحي (٩ – ٢)');if(r.e.includes(i))sh.push('مسائي (٢ – ٦:٣٠)');
 const s=ds(y,m,i),lv=lvOn(d,s);let st;
-if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(reqOn(d,s))st=reqOn(d,s);else if(d.w[wd]&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
+if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(reqOn(d,s))st=reqOn(d,s);else if(wkOn(d,s,wd)&&isOff(d,s,wd,Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
 return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
-function shl(d,k){const a=WD.filter(w=>(d.w[w]||'').includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
-const VER='v4.3';
+function shl(d,k){const a=WD.filter(w=>(wkNow(d,w)).includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
+const VER='v4.4';
 let AT='',AP=null,AQ='';
 const ABSNOTE={new:'جديد',dup:'مسجل قبل كده',nodoc:'لا يوجد طبيب بهذا الرقم',bad:'سطر غير مفهوم',old:'قبل السنة المالية'};
 const dg=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -413,7 +428,7 @@ let RQ={t:'m',from:'',to:'',note:'',ex:[{n:'',date:''}]},RM=curYM();
 const reqHit=(r,s)=>r.status=='approved'&&((r.type=='m'||(r.type=='e'&&r.mode=='rm'))?(s>=r.from&&s<=r.to):r.type=='x'&&(r.exams||[]).some(e=>e.date==s));
 function reqSkip(d,s){return (S.reqs||[]).some(r=>r.d==d.id&&reqHit(r,s))}
 function reqOn(d,s){const r=(S.reqs||[]).find(r=>r.d==d.id&&reqHit(r,s));return r?(r.type=='m'?'إجازة زواج':r.type=='e'?'إجازة استثنائية':'امتحان اليوم'):''}
-function shiftsOn(d,y,m,i){const s=ds(y,m,i),wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v)return '';if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))return '';if(S.hol.some(h=>h.d==s)||lvOn(d,s))return '';return v}
+function shiftsOn(d,y,m,i){const s=ds(y,m,i),wd=new Date(y,m-1,i).getDay(),v=wkOn(d,s,wd);if(!v)return '';if(isOff(d,s,wd,Math.floor((i-1)/7)+1))return '';if(S.hol.some(h=>h.d==s)||lvOn(d,s))return '';return v}
 function reqDays(d,r,y,m){const n=new Date(y,m,0).getDate(),rem=[],dbd=[],ex=r.type=='x'?(r.exams||[]).map(e=>e.date):[];
 for(let i=1;i<=n;i++){const s=ds(y,m,i),v=shiftsOn(d,y,m,i);if(!v)continue;
 if(r.type=='m'||(r.type=='e'&&r.mode=='rm')){if(s>=r.from&&s<=r.to)rem.push({i,v})}else if(r.type=='e'){if(s>=r.from&&s<=r.to)dbd.push({i,v})}else{if(ex.includes(s))rem.push({i,v});else if(s>=r.from&&s<=r.to)dbd.push({i,v})}}
@@ -493,20 +508,53 @@ if(!v){if(manual)toast('مفتاح الإشعارات لسه مش مضاف، خ�
 if(!window.BE||!(await BE.pushOk())){if(manual)toast('الإشعارات غير مدعومة هنا. على الآيفون ضيف الموقع للشاشة الرئيسية الأول');return}
 try{await BE.enablePush(v,SES);PUSHED=true;if(manual||pwOpen){if(manual)toast('تم تفعيل الإشعارات');render()}}catch(e){if(manual)toast(e&&e.code=='push/denied'?'لازم تسمح بالإشعارات من إعدادات المتصفح':'تعذر تفعيل الإشعارات')}}
 function pushAuto(){if(PUSHED||!SES||!window.Notification||Notification.permission!='granted')return;pushEnable(false)}
+let ramCache={};try{ramCache=JSON.parse(localStorage.getItem('ram_cfg')||'{}')||{}}catch(e){}
+const ramCfg=()=>(S.set&&S.set.ram)||ramCache;
+const ramOnD=s=>{const c=ramCfg();return !!(c.en&&c.from&&c.to&&s>=c.from&&s<=c.to)};
+const ramNow=()=>ramOnD(iso(new Date()));
+function ramW(d){if(d.rw)return d.rw;const o={};for(const w in d.w)if(d.w[w])o[w]='m';return o}
+const wkOn=(d,s,wd)=>ramOnD(s)?(ramW(d)[wd]||''):(d.w[wd]||'');
+const wkNow=(d,w)=>ramNow()?(ramW(d)[w]||''):(d.w[w]||'');
+function ramOver(y,m){const c=ramCfg();if(!(c.en&&c.from&&c.to))return false;return c.from<=ds(y,m,new Date(y,m,0).getDate())&&c.to>=ds(y,m,1)}
+const ramConf=d=>Object.keys(d.w).some(w=>(d.w[w]||'').length>1);
+const LAN='<svg viewBox="0 0 32 56" width="26" height="46" aria-hidden="true"><path d="M16 0v8" stroke="#e6c35c" stroke-width="1.5"/><path d="M11 8h10l2 4H9z" fill="#e6c35c"/><path d="M9 12h14l3 8-3 16H9L6 20z" fill="#b45309" stroke="#e6c35c" stroke-width="1.2"/><path d="M16 12v24M11 14l-2 20M21 14l2 20" stroke="#fde68a" stroke-width=".8" opacity=".7"/><ellipse cx="16" cy="24" rx="4" ry="6" fill="#fde68a" opacity=".9"/><path d="M10 36h12l-2 5H12z" fill="#e6c35c"/><circle cx="16" cy="46" r="2" fill="#e6c35c"/></svg>';
+const CRES='<svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><path d="M26 4a16 16 0 1 0 8 26A13 13 0 0 1 26 4z" fill="#e6c35c"/><path d="M31 9l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#e6c35c"/></svg>';
+function ramIcons(){const on=ramNow(),f=document.querySelector('link[rel="icon"]'),a=document.querySelector('link[rel="apple-touch-icon"]');if(f)f.href=on?'favicon-ram.svg':'favicon.svg';if(a)a.href=on?'apple-touch-icon-ram.png':'apple-touch-icon.png'}
+function ramBanner(){return ramNow()?`<div class="ramb np">${LAN}<div class=ramt>${CRES}<b>رمضان كريم</b>${CRES}</div>${LAN}</div>`:''}
+function ramNote(){if(!ramNow())return '';const c=ramCfg();return `<section class=card><b>🌙 رمضان كريم</b><p style="margin:4px 0 0"><small>الشيفت المسائي ملغي والشيفتات صباحية فقط (٩ – ٢) حتى ${fd(c.to)}</small></p></section>`}
+function ramOffs(d){const nw=Object.keys(d.w).filter(w=>d.w[w]),rw=Object.keys(ramW(d)),conf=Object.keys(d.w).filter(w=>(d.w[w]||'').length>1),ex=rw.filter(w=>!nw.includes(w)),out=d.o.slice();
+d.o.filter(o=>conf.includes(String(o.wd))).forEach(o=>ex.forEach(w=>out.push({wd:+w,wk:o.wk})));return out}
+function isOff(d,s,wd,wk){return (ramOnD(s)?ramOffs(d):d.o).some(o=>o.wd==wd&&o.wk==wk)}
+function ramOffTxt(d){const rw=ramW(d),o=ramOffs(d).filter(x=>rw[x.wd]);if(!o.length)return '';const by={};o.forEach(x=>{const n=D[WD.indexOf(x.wd)];(by[x.wk]=by[x.wk]||[]);if(!by[x.wk].includes(n))by[x.wk].push(n)});
+return '<p><small>الراحة في رمضان: '+Object.keys(by).sort().map(k=>by[k].join(' و ')+' – الأسبوع '+ORD[k-1]).join('، ')+'</small></p>'}
+function ramBox(d){const cur=ramW(d);return `<div>${WD.map((w,i)=>`<label class=spk><input type=checkbox ${cur[w]?'checked':''} onchange="ramTg('${d.id}',${w},this.checked)">${D[i]}</label>`).join('')}</div>${d.rw?`<div class=btns><button onclick="ramAuto('${d.id}')">رجوع للتلقائي</button></div>`:'<small>تلقائي: المسائي بيتحول لصباحي في نفس اليوم</small>'}${ramOffTxt(d)}`}
+function ramTg(id,w,on){const d=S.doctors.find(x=>x.id==id);if(!d)return;const o=Object.assign({},ramW(d));if(on)o[w]='m';else delete o[w];d.rw=o;save();render()}
+function ramAuto(id){const d=S.doctors.find(x=>x.id==id);if(!d)return;d.rw=null;save();render()}
+function ramSet(k,v){S.set.ram=Object.assign({},S.set.ram,{[k]:v});ramCache=S.set.ram;try{localStorage.setItem('ram_cfg',JSON.stringify(ramCache))}catch(e){}save();render()}
+function ramCard(d){if(!ramCfg().en)return '';return `<section class=card><h2>🌙 جدول رمضان</h2><small>أيام حضور الطبيب (صباحي) خلال رمضان</small>${ramBox(d)}</section>`}
+function ramTab(){const c=ramCfg(),today=iso(new Date());
+const st=ramNow()?'🌙 مفعّل الآن':(c.en&&c.from&&c.to?(today<c.from?'⏳ سيبدأ في '+fd(c.from):'انتهت الفترة'):'غير مفعّل');
+const conf=sorted().filter(ramConf);
+const sched=d=>WD.filter(w=>d.w[w]).map(w=>D[WD.indexOf(w)]+' ('+(d.w[w]=='me'?'ص+م':d.w[w]=='m'?'ص':'م')+')').join('، ');
+return `<section class="card np"><h2>🌙 ثيم رمضان</h2><label class=spk style="margin-bottom:8px"><input type=checkbox ${c.en?'checked':''} onchange="ramSet('en',this.checked)">تفعيل ثيم رمضان</label>
+<label>من تاريخ<input type=date value="${c.from||''}" onchange="ramSet('from',this.value)"></label><label>إلى تاريخ<input type=date value="${c.to||''}" onchange="ramSet('to',this.value)"></label>
+<p class=chips><span>${st}</span></p><small>خلال الفترة دي: شكل الموقع رمضاني، الشيفت المسائي بيتلغي، وأي طبيب عنده مسائي بيتحول لصباحي في نفس اليوم. والتقارير بتتظبط على كده.</small></section>
+<section class="card np"><h2>أطباء عندهم صباحي ومسائي في نفس اليوم<span class=n>${conf.length}</span></h2><small>الشيفتين هيتدمجوا في صباحي واحد. اختار الأيام اللي هيحضر فيها في رمضان.</small>${conf.map(d=>`<div class=objbox><b>${esc(d.name)}</b> <small>· بصمة ${esc(d.fp)} · ${sched(d)}</small>${ramBox(d)}</div>`).join('')||'<p><small>لا يوجد</small></p>'}</section>
+<section class="card np"><small>لتعديل جدول رمضان لأي طبيب تاني: افتح بياناته من تبويب الأطباء، وهتلاقي كارت "جدول رمضان" (بيظهر لما الثيم يكون مفعّل).</small></section>`}
 function gen(d,y,m){const r={m:[],e:[]},n=new Date(y,m,0).getDate();
-for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(!v||skip(d,y,m,i))continue;
-if(d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))continue;
+for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=wkOn(d,ds(y,m,i),wd);if(!v||skip(d,y,m,i))continue;
+if(isOff(d,ds(y,m,i),wd,Math.floor((i-1)/7)+1))continue;
 if(v.includes('m'))r.m.push(i);if(v.includes('e'))r.e.push(i)}return r}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
 
-function home(){let h=docAlerts()+welcome()+alerts();
-WD.forEach((w,i)=>{const s=['m','e'].map(k=>{const l=sortedHome().filter(d=>(d.w[w]||'').includes(k)&&!lvOn(d,iso(new Date())));
+function home(){let h=docAlerts()+welcome()+ramNote()+alerts();
+WD.forEach((w,i)=>{const s=(ramNow()?['m']:['m','e']).map(k=>{const l=sortedHome().filter(d=>(wkNow(d,w)).includes(k)&&!lvOn(d,iso(new Date())));
 return `<div class="sh ${k}"><b>${k=='m'?'صباحي ٩ – ٢':'مسائي ٢ – ٦:٣٠'}</b><span class=n>${l.length}</span><div class=chips>${l.map(d=>`<span>${spi(d)}${esc(d.name)}</span>`).join('')||'<i>لا يوجد</i>'}</div></div>`}).join('');
 h+=`<section class="card${w==new Date().getDay()?' today':''}"><h2>${D[i]}${w==new Date().getDay()?'<span class=n>اليوم</span>':''}</h2>${s}</section>`});
-const t=new Date(),tw=t.getDay(),tk=Math.floor((t.getDate()-1)/7)+1,offs=sortedHome().filter(d=>d.w[tw]&&!lvOn(d,iso(t))&&d.o.some(o=>o.wd==tw&&o.wk==tk));
-h+=`<section class=card><h2>الراحة اليوم<span class=n>${offs.length}</span></h2><small>${D[WD.indexOf(tw)]} ${t.toLocaleDateString('ar-EG')}</small><div class=chips>${offs.map(d=>`<span>${spi(d)}${esc(d.name)} (${(d.w[tw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة اليوم</i>'}</div></section>`;
-const u=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),uw=u.getDay(),uk=Math.floor((u.getDate()-1)/7)+1,offs2=sortedHome().filter(d=>d.w[uw]&&!lvOn(d,iso(u))&&d.o.some(o=>o.wd==uw&&o.wk==uk));
-h+=`<section class=card><h2>الراحة غدا<span class=n>${offs2.length}</span></h2><small>${D[WD.indexOf(uw)]} ${u.toLocaleDateString('ar-EG')}</small><div class=chips>${offs2.map(d=>`<span>${spi(d)}${esc(d.name)} (${(d.w[uw]||'').split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة غدا</i>'}</div></section>`;
+const t=new Date(),tw=t.getDay(),tk=Math.floor((t.getDate()-1)/7)+1,offs=sortedHome().filter(d=>wkOn(d,iso(t),tw)&&!lvOn(d,iso(t))&&isOff(d,iso(t),tw,tk));
+h+=`<section class=card><h2>الراحة اليوم<span class=n>${offs.length}</span></h2><small>${D[WD.indexOf(tw)]} ${t.toLocaleDateString('ar-EG')}</small><div class=chips>${offs.map(d=>`<span>${spi(d)}${esc(d.name)} (${wkOn(d,iso(t),tw).split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة اليوم</i>'}</div></section>`;
+const u=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),uw=u.getDay(),uk=Math.floor((u.getDate()-1)/7)+1,offs2=sortedHome().filter(d=>wkOn(d,iso(u),uw)&&!lvOn(d,iso(u))&&isOff(d,iso(u),uw,uk));
+h+=`<section class=card><h2>الراحة غدا<span class=n>${offs2.length}</span></h2><small>${D[WD.indexOf(uw)]} ${u.toLocaleDateString('ar-EG')}</small><div class=chips>${offs2.map(d=>`<span>${spi(d)}${esc(d.name)} (${wkOn(d,iso(u),uw).split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')})</span>`).join('')||'<i>لا يوجد راحة غدا</i>'}</div></section>`;
 h+=headLeaves();h+=spLegend();
 return h}
 
@@ -540,11 +588,11 @@ return `<section class=card><h2>بيانات الطبيب</h2>
 <label>النوع<select onchange="upd('g',this.value);render()"><option value=m ${d.g!='f'?'selected':''}>ذكر</option><option value=f ${d.g=='f'?'selected':''}>أنثى</option></select></label>${nurseBlock(d)}<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.tr?'checked':''} onchange="upd('tr',this.checked)">ساعة سفر</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.ex?'checked':''} onchange="upd('ex',this.checked)">معفى من البصمة</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type=checkbox ${d.fo?'checked':''} onchange="upd('fo',this.checked)">مسؤول البصمة (يستخرج التقارير)</label>
 <label>الدفعة<select onchange="upd('b',this.value);render()">${bopts(d.b)}</select></label><label>التخصصات (اختياري، تقدر تختار أكتر من واحد)</label><div>${Object.keys(SPC).map(k=>`<label class=spk><input type=checkbox ${spOf(d).includes(k)?'checked':''} onchange="tgSp('${k}',this.checked)">${SPC[k].n}</label>`).join('')}</div><label>الرصيد السنوي (يوم) – الافتراضي 28<input type=number min=0 placeholder=28 value="${d.lb==null?'':d.lb}" onchange="upd('lb',this.value===''?null:+this.value)"></label></section>
 <section class=card><h2>الأيام الأسبوعية</h2>${rows}${cnt(d)!=b.spw?`<p class=warn>عدد الشيفتات ${cnt(d)} والمطلوب للدفعة ${b.spw}</p>`:''}</section>${offs}
-${leaveCard(d)}${doctorAcct(d)}<div class=btns><button class=p onclick="edit=null;render()">رجوع</button><button class=d onclick="delDoc()">${armed=='del'?'اضغط للتأكيد':'حذف الطبيب'}</button></div>`}
+${ramCard(d)}${leaveCard(d)}${doctorAcct(d)}<div class=btns><button class=p onclick="edit=null;render()">رجوع</button><button class=d onclick="delDoc()">${armed=='del'?'اضغط للتأكيد':'حذف الطبيب'}</button></div>`}
 const cur=()=>S.doctors.find(x=>x.id==edit);
 function nurseEnd(d){if(d.g!='f'||!d.nu||!d.bd)return null;const t=new Date(d.bd);t.setFullYear(t.getFullYear()+2);return t}
 function nurse(d,y,m){const e=nurseEnd(d);return !!e&&new Date(d.bd)<=new Date(y,m,0)&&e>new Date(y,m-1,1)}
-function offDays(d,y,m){const r=[],n=new Date(y,m,0).getDate();for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=d.w[wd]||'';if(v&&!skip(d,y,m,i)&&d.o.some(o=>o.wd==wd&&o.wk==Math.floor((i-1)/7)+1))r.push(i+' '+MN[m-1]+' '+y+' ('+v.split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')+')')}return r}
+function offDays(d,y,m){const r=[],n=new Date(y,m,0).getDate();for(let i=1;i<=n;i++){const wd=new Date(y,m-1,i).getDay(),v=wkOn(d,ds(y,m,i),wd);if(v&&!skip(d,y,m,i)&&isOff(d,ds(y,m,i),wd,Math.floor((i-1)/7)+1))r.push(i+' '+MN[m-1]+' '+y+' ('+v.split('').map(k=>k=='m'?'صباحي':'مسائي').join(' + ')+')')}return r}
 function mineNotes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);reqNotes(d,y,m).forEach(x=>a.push(x));if(nurse(d,y,m))a.push('ساعة رضاعة مفعلة حتى '+nurseEnd(d).toLocaleDateString('ar-EG'));if(d.tr)a.push('ساعة سفر');return a.join('، ')}
 function notes(d,y,m){const a=[],ln=lvNote(d,y,m);if(ln)a.push(ln);reqNotes(d,y,m).forEach(x=>a.push(x));if(d.ex)a.push('معفى من البصمة');if(nurse(d,y,m)){const e=nurseEnd(d),last=e.getFullYear()==y&&e.getMonth()==m-1;a.push('ساعة رضاعة'+(last?' (تنتهي '+e.getDate()+'/'+m+')':''))}if(d.tr)a.push('ساعة سفر');return a.join('، ')}
 function nurseBlock(d){if(d.g!='f')return '';const e=nurseEnd(d);
@@ -579,7 +627,7 @@ if(!rows)rows='<tr><td colspan=6>لا يوجد أطباء</td></tr>';
 return `<section class="card np"><label>الشهر${monthSel(mon,'mon=this.value;render()',2,2)}</label><div class=btns><button class=p onclick="dlPdf('shifts-${y}-${p2(m)}.pdf')">تحميل PDF</button><button onclick="window.print()">طباعة</button></div></section>
 <section class="card rp"><div class=rh><div class=u>جامعة بنها</div><div class=d>مستشفيات بنها الجامعية – قسم طب وجراحة الفم والأسنان</div><h2>كشف الشيفتات الشهري – ${MN[m-1]} ${y}</h2><div class=mm>تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</div></div>
 <div class=tw><table><colgroup><col style="width:6%"><col style="width:23%"><col style="width:11%"><col style="width:22%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>م</th><th>الطبيب</th><th>رقم البصمة</th><th>الصباحي (٩ – ٢)</th><th>المسائي (٢ – ٦:٣٠)</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>
-<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div></section>`}
+${ramOver(y,m)?`<p><small>🌙 خلال رمضان (${fd(ramCfg().from)} – ${fd(ramCfg().to)}) تم إلغاء الشيفت المسائي وتحويله لصباحي.</small></p>`:''}<div class=sig><span>مسؤول البصمة</span><span>رئيس القسم</span></div></section>`}
 
 function mine(){const d=S.doctors.find(x=>x.id==me);
 let h='';
@@ -590,14 +638,14 @@ return h+todayCard(d)+alerts(me)+`<section class=card><label>الشهر${monthSe
 <section class=card><h2>أيام الراحة<span class=n>${od.length}</span></h2><div class=chips>${od.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد راحة في هذا الشهر</i>'}</div></section>${nt?`
 <section class=card><h2>ملاحظات</h2><div class=chips>${nt.split('، ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}`}
 
-function render(){
+function render(){document.documentElement.dataset.ram=ramNow()?'1':'';ramIcons();
 if(!SES){$('app').innerHTML=loginView();return}
-const T={admin:[['home','الرئيسية'],['docs','الأطباء'],['bat','الدفعات'],['hol','الإجازات'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqs','الطلبات'+reqBadge()],['rep','التقرير']],fp:[['home','الرئيسية'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']],doc:[['home','الرئيسية'],['mine','جدولي'],['perms','الإذونات']].concat([['myreq','طلب إجازة']],S.set.show===false?[]:[['myabs','الغياب']],isFO()?[['abs','غياب الجميع'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']]:[]),head:[['home','الرئيسية']]}[role]||[['home','الرئيسية']];
+const T={admin:[['home','الرئيسية'],['docs','الأطباء'],['bat','الدفعات'],['hol','الإجازات'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqs','الطلبات'+reqBadge()],['ram','رمضان'],['rep','التقرير']],fp:[['home','الرئيسية'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']],doc:[['home','الرئيسية'],['mine','جدولي'],['perms','الإذونات']].concat([['myreq','طلب إجازة']],S.set.show===false?[]:[['myabs','الغياب']],isFO()?[['abs','غياب الجميع'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']]:[]),head:[['home','الرئيسية']]}[role]||[['home','الرئيسية']];
 if(!T.some(t=>t[0]==tab))tab='home';
 if(role=='doc'&&tab=='myabs'&&me)autoSeen();
 if(role=='doc'&&tab=='myreq'&&me)autoSeenReq();
-const V=!GOT.doctors?'<section class=card><small>جاري تحميل البيانات...</small></section>':{home,docs,bat,hol,perms,rep,mine,abs:absTab,myabs:myAbs,reqs:reqAdmin,reqrep:reqReport,myreq:myReq}[tab]();
-$('app').innerHTML=`<header class=np><div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()" aria-label="تغيير الوضع">${isDark()?'☀ فاتح':'☾ داكن'}</button></div>
+const V=!GOT.doctors?'<section class=card><small>جاري تحميل البيانات...</small></section>':{home,docs,bat,hol,perms,rep,mine,abs:absTab,myabs:myAbs,reqs:reqAdmin,reqrep:reqReport,myreq:myReq,ram:ramTab}[tab]();
+$('app').innerHTML=`<header class=np>${ramBanner()}<div class=top><h1>طب وجراحة الفم والأسنان | جامعة بنها</h1><button class=th onclick="toggleTheme()" aria-label="تغيير الوضع">${isDark()?'☀ فاتح':'☾ داكن'}</button></div>
 <div class=top><p style="margin:0">${esc(SES.name||'')} – ${RL[role]||''} · ${VER}</p><div class=btns style="margin:0"><button class=th onclick="pwOpen=!pwOpen;render()">حسابي</button><button class=th onclick="logout()">خروج</button></div></div></header>
 <main>${pwOpen?pwCard():''}${V}</main>${navHtml(T)}${spModal()}`}
 let LDAY=curYM()+'-'+new Date().getDate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='visible')return;const n=curYM()+'-'+new Date().getDate();if(n!=LDAY){LDAY=n;mon=curYM();P.mon=curYM();P.rm=curYM();render()}});
