@@ -80,7 +80,7 @@ async function run(db, messaging, nowMs) {
   const doctors = (await db.collection('doctors').get()).docs.map(d => ({ ...d.data(), id: d.id }));
   const sd = await db.collection('settings').doc('main').get();
   const settings = sd.data() || {};
-  const rc = settings.ram || {}, icon = (rc.en && rc.from && rc.to && c.date >= rc.from && c.date <= rc.to) ? 'icon-ram-192.png' : 'icon-192.png';
+  const rc = settings.ram || {}, icon = (rc.en && rc.from && rc.to && c.date >= rc.from && c.date <= rc.to) ? 'icon-ram-192.png' : 'icon-2-192.png';
   let fyAbs = [];
   for (const id of [...new Set(abs.map(a => a.d))]) {
     const s = await db.collection('abs').where('d', '==', id).get();

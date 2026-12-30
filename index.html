@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6cc6f1">
+<meta name="theme-color" content="#ffc21a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon-2.png">
 <meta name="apple-mobile-web-app-title" content="جدول الأسنان">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
@@ -219,6 +219,8 @@ input[type=checkbox]::after{content:"";position:absolute;top:4px;inset-inline-st
 /* الطباعة */
 .prt{display:none}
 @media print{html,body{height:auto!important;background:#fff!important;overflow:visible!important}#app{display:none!important}.prt{display:block!important;position:static!important}@page{margin:10mm}}
+/* الدخلة */
+#op{position:absolute;inset:0;z-index:60;overflow:hidden}#op i{position:absolute;inset:0;background:#ffc21a}#op svg{position:absolute;inset:0;width:100%;height:100%}#op .oa{transform-box:fill-box;transform-origin:50% 50%}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -230,6 +232,33 @@ input[type=checkbox]::after{content:"";position:absolute;top:4px;inset-inline-st
 <div id="to" role="status"></div>
 <div id="sh"><i data-a="close"></i><div id="sb" role="dialog" aria-modal="true"><div id="gr"></div><div id="sc"></div></div></div>
 </div>
+<script>
+/* الدخلة: الضرس الجدول. بتظهر مرة مع كل فتح للبرنامج، ولمسة بتعدّيها */
+{const app=document.getElementById('app');let seen;try{seen=sessionStorage.op1;sessionStorage.op1=1}catch(e){}
+if(!seen&&document.visibilityState!='hidden')try{
+const T='M256 168C226 140 176 132 148 164C118 198 130 246 146 284C158 314 156 350 168 384C178 410 206 408 212 380C218 350 226 322 256 322C286 322 294 350 300 380C306 408 334 410 344 384C356 350 354 314 366 284C382 246 394 198 364 164C336 132 286 140 256 168Z',W=app.clientWidth,H=app.clientHeight,Z=Math.min(W*.52,H*.4,210),s=Z/512,M='translate(256 266) scale(1.16) translate(-256 -270)',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const op=document.createElement('div');op.id='op';op.setAttribute('aria-hidden','true');
+op.innerHTML=`<i></i><svg viewBox="0 0 ${W} ${H}"><defs><clipPath id="opc"><path d="${T}"/></clipPath></defs><g transform="translate(${(W-Z)/2} ${(H-Z)/2}) scale(${s})"><g class="oa t"><g transform="${M}"><path d="${T}" fill="#e09a00" opacity=".45" transform="translate(0 13)"/><path d="${T}" fill="#fff"/><g clip-path="url(#opc)"><path d="M100 110h312v94H100z" fill="#ff7a5c"/><path d="M100 198h312v8H100z" fill="#e2583a"/></g><g class="oa r" fill="#14213d"><rect x="191" y="122" width="18" height="50" rx="9"/><rect x="303" y="122" width="18" height="50" rx="9"/></g></g></g><g transform="${M}">${['#ffc21a','#2b3a8c','#ff7a5c','#2b3a8c','#ffc21a','#7ccbf2'].map((f,i)=>`<rect class="oa c" x="${176+i%3*58}" y="${220+(i/3|0)*50}" width="44" height="38" rx="10" fill="${f}"/>`).join('')}</g></g></svg>`;
+app.append(op);window.INTRO=true;
+const X=c=>op.querySelector(c),A=(e,k,t,d,ease='ease-in-out',fill='none')=>e&&e.animate(k,{delay:t,duration:d,easing:ease,fill}),SP='cubic-bezier(.34,1.5,.5,1)',IO='cubic-bezier(.6,0,.2,1)',tooth=X('.t'),ce=[...op.querySelectorAll('.c')],t0=performance.now();
+let gone=false,iv,rm=()=>{clearInterval(iv);op.remove();free()},free=()=>{if(!window.INTRO)return;window.INTRO=false;try{window.bar&&window.bar()}catch(e){}};
+const pop=(t=0)=>ce.forEach((c,i)=>A(c,[{transform:'scale(1)'},{transform:'scale(0) rotate(-40deg)',offset:.35},{transform:'scale(1)'}],t+i*85,620,SP));
+if(!calm){A(tooth,[{transform:'none'},{transform:'translateY(-40px) scale(.97,1.05)',offset:.3},{transform:'translateY(0) scale(1.07,.92)',offset:.62},{transform:'none'}],150,620);A(X('.r'),[{transform:'none'},{transform:'translateY(-22px)',offset:.4},{transform:'none'}],240,560,SP);pop(290)}
+/* بتستنى شاشة البرنامج، وبحد أقصى 3.2 ثانية */
+const leave=()=>{if(gone)return;gone=true;clearInterval(iv);free();
+if(calm){op.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=rm;return}
+const pg=app.querySelector('#stage').lastElementChild||app,S=e=>pg.querySelector(e),sign=S('.sc .rf[transform]'),svg=S('.sc'),bd=S('.bd'),ht=S('.ht'),dock=app.querySelector('#dock:not(.off)');
+const to=(e,b)=>{const a=e.getBoundingClientRect();return [b.left+b.width/2-a.left-a.width/2,b.top+b.height/2-a.top-a.height/2,b.height/a.height]};
+A(X('i'),[{opacity:1},{opacity:0}],0,420,'linear','forwards');
+if(sign){const [x,y,z]=to(tooth,sign.getBoundingClientRect());A(tooth,[{transform:'none'},{transform:`translate(${x*.4/s}px,${y*.6/s-110}px) scale(.62) rotate(-12deg)`,offset:.5},{transform:`translate(${x/s}px,${y/s}px) scale(${z})`}],0,720,IO,'forwards');A(tooth,[{opacity:1},{opacity:0}],700,140,'linear','forwards')}else A(tooth,[{opacity:1},{opacity:0}],0,300,'linear','forwards');
+const sv=[...pg.querySelectorAll('.sg button svg'),...pg.querySelectorAll('#hl .sp')].slice(0,6),q=s*1.16;
+ce.forEach((c,i)=>{const e=sv[i],[x,y]=e?to(c,e.getBoundingClientRect()):[(i%3-1)*W*.34,H*.5];A(c,[{transform:'none'},{transform:`translate(${x*.45/q}px,${y*.5/q-60-i*18}px) rotate(${i%2?60:-60}deg)`,offset:.45},{transform:`translate(${x/q}px,${y/q}px) scale(${e?.8:.5})`}],i*55,680,IO,'forwards');A(c,[{opacity:1},{opacity:0}],i*55+(e?640:480),160,'linear','forwards')});
+A(svg,[{transform:'scale(1.25) translateY(20px)'},{transform:'none'}],0,900,'cubic-bezier(.2,.8,.2,1)','backwards');
+A(bd,[{transform:`translateY(${H}px)`},{transform:'none'}],60,760,'cubic-bezier(.2,1.15,.4,1)','backwards');A(ht,[{opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'none'}],260,460,'ease-out','backwards');A(dock,[{transform:'translateY(150px)'},{transform:'none'}],420,620,'cubic-bezier(.3,1.4,.5,1)','backwards');
+op.style.pointerEvents='none';setTimeout(rm,1200)};
+let loop=1700;iv=setInterval(()=>{const t=performance.now()-t0,ok=app.querySelector('.home .bd,#lu');if((ok&&t>1250)||t>3200)leave();else if(!calm&&t>loop){pop();loop+=1300}},60);
+op.onclick=rm;setTimeout(rm,6000);addEventListener('beforeprint',rm)}catch(e){document.getElementById('op')?.remove();window.INTRO=false}}
+</script>
 <script>
 /* المنطق والحسابات (زي v4.6)، ودوال العرض القديمة اللي الشكل الجديد بيبني عليها */
 const D=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],WD=[6,0,1,2,3,4,5];
@@ -463,7 +492,7 @@ const s=ds(y,m,i),lv=lvOn(d,s);let st;
 if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(reqOn(d,s))st=reqOn(d,s);else if(wkOn(d,s,wd)&&isOff(d,s,wd,Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
 return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
 function shl(d,k){const a=WD.filter(w=>(wkNow(d,w)).includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
-const VER='v5.1';
+const VER='v5.2';
 let AT='',AP=null,AQ='';
 const ABSNOTE={new:'جديد',dup:'مسجل قبل كده',nodoc:'لا يوجد طبيب بهذا الرقم',bad:'سطر غير مفهوم',old:'قبل السنة المالية'};
 const dg=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -659,7 +688,7 @@ function eidBanner(){const e=EID[eidNow()];return e?`<div class="ramb np">${e.a}
 function eidSet(k,on){S.set.eid=on?k:'';eidKeep(S.set.eid);save();render()}
 function eidCard(){const c=eidCfg();return `<section class="card np"><h2>🎉 ثيمات العيد</h2>${Object.keys(EID).map(k=>`<div><label class=spk><input type=checkbox ${c==k?'checked':''} onchange="eidSet('${k}',this.checked)">تفعيل ثيم ${EID[k].n}</label></div>`).join('')}
 <p class=chips><span>${!c?'غير مفعّل':ramNow()?'⏳ هيظهر لما ثيم رمضان يقف':'✓ ظاهر للناس الآن: '+EID[c].n}</span></p><small>شكل بس، ومش بيغيّر أي حاجة في الشيفتات أو التقارير. بيشتغل ثيم واحد في المرة، ولو ثيم رمضان شغال هو اللي بيظهر.</small></section>`}
-function ramIcons(){const on=ramNow(),f=document.querySelector('link[rel="icon"]'),a=document.querySelector('link[rel="apple-touch-icon"]');if(f)f.href=on?'favicon-ram.svg':'favicon.svg';if(a)a.href=on?'apple-touch-icon-ram.png':'apple-touch-icon.png'}
+function ramIcons(){const on=ramNow(),f=document.querySelector('link[rel="icon"]'),a=document.querySelector('link[rel="apple-touch-icon"]');if(f)f.href=on?'favicon-ram.svg':'favicon-2.svg';if(a)a.href=on?'apple-touch-icon-ram.png':'apple-touch-icon-2.png'}
 function ramBanner(){return ramNow()?`<div class="ramb np">${LAN}<div class=ramt>${CRES}<b>رمضان كريم</b>${CRES}</div>${LAN}</div>`:''}
 function ramNote(){if(!ramNow())return '';const c=ramCfg();return `<section class=card><b>🌙 رمضان كريم</b><p style="margin:4px 0 0"><small>الشيفت المسائي ملغي والشيفتات صباحية فقط (٩ – ٢) حتى ${fd(c.to)}</small></p></section>`}
 function ramOffs(d){const nw=Object.keys(d.w).filter(w=>d.w[w]),rw=Object.keys(ramW(d)),conf=Object.keys(d.w).filter(w=>(d.w[w]||'').length>1),ex=rw.filter(w=>!nw.includes(w)),out=d.o.slice();
@@ -1024,7 +1053,7 @@ APP_SET=function(s){BOOT=false;LATE=false;clearTimeout(lateT);if(s)lateT=setTime
 APP_ERR=function(m){BOOT=false;err0(m)};
 setTimeout(()=>{if(BOOT){BOOT=false;if(!SES)render()}},8000);
 const tc=q('meta[name=theme-color]');
-function bar(){const h=q('.hd',stage.lastElementChild);if(tc)tc.content=h?getComputedStyle(h).backgroundColor:app.dataset.s=='e'?'#0f1847':'#6cc6f1'}
+function bar(){if(window.INTRO)return;const h=q('.hd',stage.lastElementChild);if(tc)tc.content=h?getComputedStyle(h).backgroundColor:app.dataset.s=='e'?'#0f1847':'#6cc6f1'}
 render();
 }
 </script>
