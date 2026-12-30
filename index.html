@@ -463,7 +463,7 @@ const s=ds(y,m,i),lv=lvOn(d,s);let st;
 if(sh.length)st='شيفت اليوم: '+sh.join(' + ');else if(S.hol.some(h=>h.d==s))st='اليوم إجازة رسمية';else if(lv)st=LN[lv.t];else if(reqOn(d,s))st=reqOn(d,s);else if(wkOn(d,s,wd)&&isOff(d,s,wd,Math.floor((i-1)/7)+1))st='راحة اليوم';else st='لا يوجد شيفت اليوم';
 return `<section class="card today"><small>${fd(s)}</small><h2 style="margin:4px 0 0">${st}</h2></section>`}
 function shl(d,k){const a=WD.filter(w=>(wkNow(d,w)).includes(k)).map(w=>D[WD.indexOf(w)]);return (a.length?a.join(' و ')+' - ':'')+(k=='m'?'الصباحي':'المسائي')}
-const VER='v5';
+const VER='v5.1';
 let AT='',AP=null,AQ='';
 const ABSNOTE={new:'جديد',dup:'مسجل قبل كده',nodoc:'لا يوجد طبيب بهذا الرقم',bad:'سطر غير مفهوم',old:'قبل السنة المالية'};
 const dg=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -830,7 +830,7 @@ const sfd=s=>{const t=dt(s);return D[wi(t)]+' '+t.getDate()+' '+MN[t.getMonth()]
 const docOf=id=>S.doctors.find(d=>d.id==id)||{id:'',name:'(محذوف)',fp:'—',w:{},o:[]},mk=(id)=>docOf(id).name;
 const TH=()=>ramNow()?'ram':eidNow();
 /* ---- مشترك في العرض ---- */
-const spt=k=>`<span class=sp style="--c:${SP[k][1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SP[k][2]}</svg></span>`,av=d=>{const a=spOf(d);return `<span class=av>${a.length?a.slice(0,2).map(spt).join(''):`<span class=sp style="--c:var(--nightS);font-size:24px">${ic('user')}</span>`}</span>`},spn=d=>spOf(d).map(k=>SP[k][0]).join(' + ')||'بدون تخصص';
+const spt=k=>`<span class=sp style="--c:${SP[k][1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SP[k][2]}</svg></span>`,av=d=>{const a=spOf(d);return `<span class=av>${a.length?a.slice(0,2).map(spt).join(''):`<span class=sp style="--c:var(--nightS);font-size:24px">${ic('user')}</span>`}</span>`},spn=d=>spOf(d).map(k=>SP[k][0]).join(' + ')||'ممارس عام';
 const em=(t,i='rest')=>`<div class=em>${ic(i)}${t}</div>`,H=(t,n)=>`<div class=hh><h2>${t}</h2>${n==null?'':`<span class=n>${n}</span>`}</div>`,B=(a,v,t,c='',i='')=>`<button class="bt ${c}" data-a="${a}" data-v="${esc(v)}">${i?ic(i):''}${t}</button>`,O=(js,t,c='',i='',x='')=>`<button class="bt ${c}" onclick="${js}" ${x}>${i?ic(i):''}${t}</button>`;
 const drow=(d,sub,end='')=>`<div class=row>${av(d)}<span class=x><b>${esc(d.name)}</b><small>${sub??spn(d)}</small></span>${end}</div>`;
 const del=(k,js)=>`<button class="ib ${armed==k?'ar':''}" onclick="${js}" aria-label="حذف">${armed==k?'تأكيد':ic('bin')}</button>`;
