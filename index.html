@@ -688,7 +688,6 @@ function eidBanner(){const e=EID[eidNow()];return e?`<div class="ramb np">${e.a}
 function eidSet(k,on){S.set.eid=on?k:'';eidKeep(S.set.eid);save();render()}
 function eidCard(){const c=eidCfg();return `<section class="card np"><h2>🎉 ثيمات العيد</h2>${Object.keys(EID).map(k=>`<div><label class=spk><input type=checkbox ${c==k?'checked':''} onchange="eidSet('${k}',this.checked)">تفعيل ثيم ${EID[k].n}</label></div>`).join('')}
 <p class=chips><span>${!c?'غير مفعّل':ramNow()?'⏳ هيظهر لما ثيم رمضان يقف':'✓ ظاهر للناس الآن: '+EID[c].n}</span></p><small>شكل بس، ومش بيغيّر أي حاجة في الشيفتات أو التقارير. بيشتغل ثيم واحد في المرة، ولو ثيم رمضان شغال هو اللي بيظهر.</small></section>`}
-function ramIcons(){const on=ramNow(),f=document.querySelector('link[rel="icon"]'),a=document.querySelector('link[rel="apple-touch-icon"]');if(f)f.href=on?'favicon-ram.svg':'favicon-2.svg';if(a)a.href=on?'apple-touch-icon-ram.png':'apple-touch-icon-2.png'}
 function ramBanner(){return ramNow()?`<div class="ramb np">${LAN}<div class=ramt>${CRES}<b>رمضان كريم</b>${CRES}</div>${LAN}</div>`:''}
 function ramNote(){if(!ramNow())return '';const c=ramCfg();return `<section class=card><b>🌙 رمضان كريم</b><p style="margin:4px 0 0"><small>الشيفت المسائي ملغي والشيفتات صباحية فقط (٩ – ٢) حتى ${fd(c.to)}</small></p></section>`}
 function ramOffs(d){const nw=Object.keys(d.w).filter(w=>d.w[w]),rw=Object.keys(ramW(d)),conf=Object.keys(d.w).filter(w=>(d.w[w]||'').length>1),ex=rw.filter(w=>!nw.includes(w)),out=d.o.slice();
@@ -808,7 +807,7 @@ return h+todayCard(d)+alerts(me)+`<section class=card><label>الشهر${monthSe
 <section class=card><h2>أيام الراحة<span class=n>${od.length}</span></h2><div class=chips>${od.map(x=>`<span>${x}</span>`).join('')||'<i>لا يوجد راحة في هذا الشهر</i>'}</div></section>${nt?`
 <section class=card><h2>ملاحظات</h2><div class=chips>${nt.split('، ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}`}
 
-function render(){document.documentElement.dataset.ram=ramNow()?'1':'';document.documentElement.dataset.eid=eidNow();ramIcons();
+function render(){document.documentElement.dataset.ram=ramNow()?'1':'';document.documentElement.dataset.eid=eidNow();
 if(!SES){$('app').innerHTML=loginView();return}
 const T={admin:[['home','الرئيسية'],['docs','الأطباء'],['bat','الدفعات'],['hol','الإجازات'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqs','الطلبات'+reqBadge()],['ram','الثيمات'],['rep','التقرير']],fp:[['home','الرئيسية'],['perms','الإذونات'],['abs','الغياب'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']],doc:[['home','الرئيسية'],['mine','جدولي'],['perms','الإذونات']].concat([['myreq','طلب إجازة']],S.set.show===false?[]:[['myabs','الغياب']],isFO()?[['abs','غياب الجميع'+objBadge()],['reqrep','طلبات معتمدة'],['rep','التقرير']]:[]),head:[['home','الرئيسية']]}[role]||[['home','الرئيسية']];
 if(!T.some(t=>t[0]==tab))tab='home';
@@ -1008,7 +1007,7 @@ const r=app.getBoundingClientRect(),x=px-r.left,y=py-r.top,R=Math.hypot(Math.max
 const patch=(el,h)=>{const a=document.activeElement,id=el.contains(a)&&a.id,sel=id&&a.selectionStart,kv=KP?[...el.querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]')].map(x=>[x.id,x.value]):[],op=[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=h;el.querySelectorAll('.in').forEach(e=>e.classList.remove('in'));el.querySelectorAll('details').forEach((d,i)=>{if(op[i])d.open=true});kv.forEach(([i,v])=>{const x=document.getElementById(i);if(x&&el.contains(x)&&(x.tagName!='SELECT'||[...x.options].some(o=>o.value==v)))x.value=v});if(id){const x=document.getElementById(id);if(x){x.focus({preventScroll:true});try{x.setSelectionRange(sel,sel)}catch(e){}}}};
 let last='',KP=false;
 const L_={perms,reqReport,rep,absT,reqSend,addPerm,objSend};
-render=function(){const th=TH();ramIcons();root.dataset.th=th;app.dataset.s=th=='ram'?'e':sh0;let key='gate',html;
+render=function(){const th=TH();root.dataset.th=th;app.dataset.s=th=='ram'?'e':sh0;let key='gate',html;
 if(!SES){html=gate();KP=true}else if(!loaded()){key='load';html=loading()}else{if(tab!='home'&&!dockT().includes(tab)&&!moreT().includes(tab))tab='home';key=role+me+tab+(tab=='docs'&&edit?'/'+edit:'');html=V[tab]();if(role=='doc'&&!S.doctors.some(d=>d.id==me)&&tab!='home')html=page(tab,em('لم يتم ربط حسابك ببيانات طبيب','user'));if(role=='doc'&&me){if(tab=='myabs')autoSeen();if(tab=='myreq')autoSeenReq()}}
 if(key!=last){last=key;show(html,key=='gate'||key=='load'?'gate':tab)}else{const p=stage.lastElementChild,t=p.scrollTop,sx=q('.sub',p)?.scrollLeft;patch(p,html);q('.cal',p)?.classList.remove('go');p.scrollTop=t;if(sx)q('.sub',p).scrollLeft=sx}
 if(SF){const h=SES&&SF();if(h==null||h===false)close();else{const t=sc.scrollTop;patch(sc,`<div>${h}</div>`);sc.scrollTop=t}}if(!SES)KP=false;drawDock();bar()};
